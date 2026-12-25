@@ -1,9 +1,17 @@
-# vPro Web Panel — 英特尔博锐（Intel vPro / AMT）全中文网页管理台
+<p align="center">
+  <img src="assets/logo.png" alt="vPro Web Panel Logo" width="160" />
+</p>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
-[![CI](https://github.com/bobo-zzz614/vpro-web-panel/actions/workflows/ci.yml/badge.svg)](https://github.com/bobo-zzz614/vpro-web-panel/actions/workflows/ci.yml)
+<h1 align="center">vPro Web Panel</h1>
+
+<p align="center"><strong>英特尔博锐（Intel vPro / AMT）全中文网页管理台</strong></p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=white" alt="Node.js >= 18" /></a>
+  <a href="docker-compose.yml"><img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker Compose" /></a>
+  <a href="https://github.com/bobo-zzz614/intel-vpro-webpanel/actions/workflows/ci.yml"><img src="https://github.com/bobo-zzz614/intel-vpro-webpanel/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+</p>
 
 零依赖 Node.js 后端 + 全中文前端，界面布局与协议对齐 **MeshCommander** 客户端：后端用标准 WS-Management（SOAP 1.2 + HTTP Digest）管理 AMT 主机，远程桌面（KVM）走 AMT 重定向私有协议 + RFB，可在浏览器里看到主机真实实时画面并用键盘、鼠标操作。
 
@@ -51,6 +59,8 @@ flowchart LR
 ## 目录结构
 
 ```text
+├── assets/
+│   └── logo.png              项目 Logo（512×512 透明底 PNG）
 ├── server.js                 HTTP 服务、登录/会话/Cookie、WSMAN 代理、KVM WebSocket 升级入口
 ├── kvm.js                    零依赖 WebSocket 服务端 + AMT 重定向协议握手 + RFB 透传
 ├── web/
@@ -77,8 +87,8 @@ flowchart LR
 ### 方式一：Docker Compose（推荐）
 
 ```bash
-git clone https://github.com/bobo-zzz614/vpro-web-panel.git
-cd vpro-web-panel
+git clone https://github.com/bobo-zzz614/intel-vpro-webpanel.git
+cd intel-vpro-webpanel
 docker compose up -d --build
 docker ps --filter name=vpro-web-panel
 curl -s http://127.0.0.1:8080/api/health
@@ -89,8 +99,8 @@ curl -s http://127.0.0.1:8080/api/health
 ### 方式二：Node.js 直接运行
 
 ```bash
-git clone https://github.com/bobo-zzz614/vpro-web-panel.git
-cd vpro-web-panel
+git clone https://github.com/bobo-zzz614/intel-vpro-webpanel.git
+cd intel-vpro-webpanel
 node server.js
 ```
 
