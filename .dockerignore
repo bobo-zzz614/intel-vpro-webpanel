@@ -1,0 +1,17 @@
+.git
+.github
+.gitignore
+.gitattributes
+.editorconfig
+*.md
+docs
+preview*.png
+preview*.jpg
+docker-compose.yml
+node_modules
+_*
+data
+.env
+.env.*
+*.log
+*.zip

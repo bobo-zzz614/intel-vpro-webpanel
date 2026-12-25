@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-check:
+    name: 语法检查（Node ${{ matrix.node }}）
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: 检查后端脚本语法
+        run: |
+          node --check server.js
+          node --check kvm.js
+
+      - name: 检查 package.json 可解析
+        run: node -e "JSON.parse(require('fs').readFileSync('package.json','utf8')); console.log('package.json OK')"
+
+  docker-build:
+    name: 构建并启动 Docker 镜像
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 构建镜像
+        run: docker build -t vpro-web-panel:ci .
+
+      - name: 启动容器并检查健康接口
+        run: |
+          docker run -d --name vpro-web-panel-ci -p 8080:8080 vpro-web-panel:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/api/health; then
+              echo
+              echo "健康检查通过"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "健康检查失败，容器日志："
+          docker logs vpro-web-panel-ci
+          exit 1
+
+      - name: 清理容器
+        if: always()
+        run: docker rm -f vpro-web-panel-ci || true

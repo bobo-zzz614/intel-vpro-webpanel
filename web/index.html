@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>系统主页 — 英特尔博锐网页管理台</title>
+<style>
+  :root{
+    --intel-blue:#1f3864; --intel-blue2:#2b5797; --side:#2b3a55; --side-active:#3d5a8c;
+    --bg:#eef1f5; --card:#ffffff; --line:#d6dce5; --text:#1c2733; --muted:#6b7785;
+    --ok:#2e9e5b; --warn:#e08a1e; --err:#c93a3a; --mono:"Consolas","Courier New",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:13px}
+  /* 顶部栏 */
+  header{background:linear-gradient(90deg,var(--intel-blue),var(--intel-blue2));color:#fff;padding:0 16px;height:48px;display:flex;align-items:center;gap:14px}
+  header .logo{font-weight:700;font-size:16px;letter-spacing:.5px}
+  header .logo span{opacity:.75;font-weight:400;font-size:12px;margin-left:8px}
+  header .conn-state{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px}
+  .pill{padding:3px 10px;border-radius:12px;font-size:12px;white-space:nowrap}
+  .pill.off{background:#556070} .pill.on{background:var(--ok)}
+  .hdr-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.38);color:#fff;padding:5px 12px;border-radius:5px;cursor:pointer;font-size:12px;font-family:inherit}
+  .hdr-btn:hover{background:rgba(255,255,255,.24)}
+  /* 会话信息条 */
+  .session-bar{background:#fff;border-bottom:1px solid var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;font-size:12.5px;color:#3c4c60;min-height:40px}
+  .session-bar b{color:var(--intel-blue);font-weight:600}
+  .session-bar .divider{width:1px;height:14px;background:var(--line)}
+  .session-bar .toast{margin-left:auto;font-size:12px}
+  .toast.err{color:var(--err)} .toast.ok{color:var(--ok)}
+  /* 主体布局 */
+  .layout{display:flex;min-height:calc(100vh - 88px)}
+  nav{width:210px;background:var(--side);color:#dbe4f0;flex-shrink:0;overflow-y:auto}
+  nav .group{padding:12px 14px 4px;font-size:11.5px;letter-spacing:1px;color:#93a4bf}
+  nav a{display:block;padding:9px 16px;color:#dbe4f0;text-decoration:none;cursor:pointer;border-left:3px solid transparent;font-size:13px}
+  nav a:hover{background:var(--side-active)}
+  nav a.active{background:var(--side-active);border-left-color:#7fb0ff}
+  main{flex:1;padding:16px;overflow:auto;min-width:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:6px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .card h2{font-size:14px;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--intel-blue)}
+  .card .body{padding:16px}
+  main > .body{padding:0}
+  .row{display:flex;flex-wrap:wrap;gap:16px}
+  .row > .card{flex:1;min-width:300px}
+  .kv{min-width:220px;width:100%}
+  .kv table{width:100%;border-collapse:collapse}
+  .kv td{padding:6px 8px;border-bottom:1px solid #eef1f5;vertical-align:top}
+  .kv td.k{color:var(--muted);width:46%;white-space:nowrap}
+  .kv tr:last-child td{border-bottom:none}
+  table.grid{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.grid th,table.grid td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+  table.grid th{background:#f3f6fa;color:var(--intel-blue);font-weight:600;white-space:nowrap}
+  table.grid tr:nth-child(even) td{background:#fafbfc}
+  .badge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;white-space:nowrap}
+  .badge.g{background:#e6f4ec;color:var(--ok)} .badge.r{background:#fbeaea;color:var(--err)} .badge.y{background:#fdf3e3;color:var(--warn)} .badge.gray{background:#eceff3;color:var(--muted)}
+  .muted{color:var(--muted)} .mono{font-family:var(--mono)}
+  /* 面板内按钮栅格 */
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .pcard{border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:7px}
+  .pcard h3{font-size:13.5px;color:var(--intel-blue)} .pcard p{color:var(--muted);font-size:12px;flex:1;line-height:1.6}
+  /* 代码 / 报文 */
+  pre.xml{background:#101826;color:#d8e6f5;padding:12px;border-radius:6px;overflow:auto;font-family:var(--mono);font-size:12px;line-height:1.5;white-space:pre-wrap;word-break:break-all}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:960px){ .two{grid-template-columns:1fr} nav{width:170px} }
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  input.txt,select.txt,textarea.txt{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:4px;font-family:var(--mono);font-size:12px;background:#fff}
+  textarea.txt{min-height:90px;resize:vertical}
+  .note{background:#f6f9ff;border-left:3px solid var(--intel-blue2);padding:10px 14px;border-radius:0 6px 6px 0;color:#33475f;margin-bottom:14px;line-height:1.7}
+  .note.warn{background:#fdf6ec;border-left-color:var(--warn)}
+  .empty{color:var(--muted);padding:20px;text-align:center}
+  .btn{padding:7px 14px;border:none;border-radius:4px;background:var(--intel-blue2);color:#fff;cursor:pointer;font-size:13px;font-family:inherit}
+  .btn:hover{background:var(--intel-blue)}
+  .btn.gray{background:#6b7785} .btn.danger{background:var(--err)} .btn.ghost{background:#fff;color:var(--intel-blue2);border:1px solid var(--intel-blue2)}
+  .btn:disabled{opacity:.48;cursor:not-allowed}
+  /* 远程桌面 */
+  .kvm-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+  .kvm-toolbar .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+  .kvm-stage{position:relative;background:#05080d;border:1px solid #1c2a3d;border-radius:8px;height:min(68vh,760px);min-height:360px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .kvm-stage canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;background:#000;outline:none;cursor:default;user-select:none;-webkit-user-select:none;touch-action:none}
+  .kvm-stage.kb-captured canvas{box-shadow:0 0 0 2px #3f88e0}
+  .kvm-stage:fullscreen{height:100vh;width:100vw;border-radius:0;border:none;background:#000}
+  .kvm-stage:fullscreen canvas{max-width:100vw;max-height:100vh;box-shadow:none}
+  .kvm-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#cfe0f5;background:rgba(5,10,18,.88);text-align:center;padding:24px;font-size:13.5px;line-height:1.8}
+  .kvm-overlay.hidden{display:none}
+  .kvm-overlay .big{font-size:15px;color:#fff;font-weight:600}
+  .kvm-overlay .err{color:#ff9c9c}
+  .kvm-overlay .spin{width:34px;height:34px;border:3px solid rgba(140,185,240,.25);border-top-color:#5aa6ff;border-radius:50%;animation:kvmspin .9s linear infinite}
+  @keyframes kvmspin{to{transform:rotate(360deg)}}
+  .kvm-hint{font-size:12px;color:var(--muted);line-height:1.8;margin-top:10px}
+  details.kvm-cfg{margin-top:14px;border:1px solid var(--line);border-radius:6px;background:#fff}
+  details.kvm-cfg summary{padding:10px 14px;cursor:pointer;color:var(--intel-blue);font-weight:600;font-size:13px;user-select:none}
+  details.kvm-cfg .cfg-body{padding:0 14px 14px}
+  /* 事件日志（中文详细日志） */
+  .ev-summary{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .btn.ev-filter.active{background:var(--intel-blue2);color:#fff;border-color:var(--intel-blue2)}
+  .ev-list{border:1px solid var(--line);border-radius:6px;background:#fff;overflow:hidden}
+  .ev-item{padding:11px 14px;border-bottom:1px solid #eef1f5}
+  .ev-item:last-child{border-bottom:none}
+  .ev-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+  .ev-time{font-family:var(--mono);color:#33475f}
+  .ev-src{font-weight:600;color:var(--intel-blue)}
+  .ev-cat{background:#f3f6fa;color:#5b6b7d;border-radius:3px;padding:1px 7px}
+  .ev-desc{margin-top:6px;font-size:13.5px;line-height:1.65;color:#1d2a38}
+  .ev-more{margin-top:6px}
+  .ev-more summary{cursor:pointer;color:var(--intel-blue2);font-size:12px;user-select:none}
+  .ev-raw{margin-top:6px;padding:8px 10px;background:#f7f9fc;border:1px solid var(--line);border-radius:4px;font-size:12px;color:#44566b;line-height:1.9;word-break:break-all}
+  .ev-raw b{color:#1d2a38;font-weight:600}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">英特尔博锐网页管理台 <span>远程带外管理 · 与 MeshCommander 客户端同协议</span></div>
+  <div class="conn-state">
+    <span id="connState" class="pill off">正在加载…</span>
+    <button class="hdr-btn" id="btnLogout">退出登录</button>
+  </div>
+</header>
+
+<div class="session-bar" id="sessionBar">
+  <span class="status-dot" id="sessionDot" style="width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block"></span>
+  <span>当前主机：<b id="sbHost">—</b></span>
+  <span class="divider"></span>
+  <span>管理端口：<b id="sbPort">—</b></span>
+  <span class="divider"></span>
+  <span>连接方式：<b id="sbMode">—</b></span>
+  <span class="divider"></span>
+  <span>登录用户：<b id="sbUser">—</b></span>
+  <span class="muted">· 已通过摘要认证建立安全管理会话</span>
+  <span class="toast" id="topToast"></span>
+</div>
+
+<div class="layout">
+  <nav id="nav">
+    <div class="group">管理与电源</div>
+    <a data-nav="status" class="active">系统状态</a>
+    <a data-nav="power">电源操作</a>
+    <div class="group">远程控制</div>
+    <a data-nav="kvm">远程桌面</a>
+    <a data-nav="sol">串口重定向</a>
+    <a data-nav="ider">光驱重定向</a>
+    <div class="group">日志与配置</div>
+    <a data-nav="event">事件日志</a>
+    <a data-nav="audit">审核日志</a>
+    <a data-nav="network">网络设置</a>
+    <a data-nav="hardware">硬件信息</a>
+    <a data-nav="wake">唤醒闹钟</a>
+    <a data-nav="users">用户账户</a>
+    <a data-nav="security">安全设置</a>
+    <div class="group">高级工具</div>
+    <a data-nav="browser">协议调试</a>
+  </nav>
+
+  <main id="main"></main>
+</div>
+
+<script>
+/* ============================================================
+ * 全局状态
+ * ============================================================ */
+const NS = {
+  cim: 'http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/',
+  amt: 'http://intel.com/wbem/wscim/1/amt-schema/1/',
+  ips: 'http://intel.com/wbem/wscim/1/ips-schema/1/',
+  wsman: 'http://schemas.dmtf.org/wbem/wsman/1/wsman.xsd',
+  addressing: 'http://schemas.xmlsoap.org/ws/2004/08/addressing',
+  enumbinding: 'http://schemas.xmlsoap.org/ws/2004/09/enumeration',
+  transfer: 'http://schemas.xmlsoap.org/ws/2004/09/transfer',
+  soap: 'http://www.w3.org/2003/05/soap-envelope'
+};
+
+const state = {
+  conn: null,            // { host, port, tls, user, name }（密码只保存在服务端会话中）
+  connected: false,
+  nav: 'status',
+  lastEnvelope: ''
+};
+
+const $ = (id) => document.getElementById(id);
+
+/* ============================================================
+ * 中文翻译词典（所有面板字段与常见取值）
+ * ============================================================ */
+const CLASS_ZH = {
+  CIM_ComputerSystem: '计算机系统',
+  CIM_PowerManagementService: '电源管理服务',
+  CIM_KVMRedirectionSAP: '远程桌面访问入口',
+  CIM_SoftwareIdentity: '固件与软件版本',
+  CIM_Processor: '处理器',
+  CIM_PhysicalMemory: '物理内存',
+  CIM_PhysicalPackage: '主板与物理部件',
+  AMT_GeneralSettings: '通用设置',
+  AMT_SetupAndConfigurationService: '配置服务',
+  AMT_RedirectionService: '重定向服务',
+  AMT_BootCapabilities: '启动与重定向能力',
+  AMT_EthernetPortSettings: '有线网卡设置',
+  AMT_MessageLog: '事件日志',
+  AMT_AuditLog: '审核日志',
+  AMT_AuthorizationService: '账户授权服务',
+  AMT_AlarmClockService: '唤醒闹钟服务',
+  IPS_KVMRedirectionSettingData: '远程桌面重定向设置',
+  IPS_OptInService: '用户同意服务',
+  IPS_IPv6PortSettings: 'IPv6 地址设置',
+  IPS_AlarmClockOccurrence: '已设置的唤醒闹钟',
+  IPS_ScreenConfigurationService: '屏幕配置服务'
+};
+
+const FIELD_ZH = {
+  // 通用
+  ElementName: '元素名称', InstanceID: '实例编号', Name: '名称', CreationClassName: '创建类名',
+  SystemCreationClassName: '系统创建类名', SystemName: '系统名称', Id: '编号', IdType: '编号类型',
+  EnabledDefault: '默认启用状态', EnabledState: '启用状态', RequestedState: '请求状态', HealthState: '健康状态',
+  OperationalStatus: '运行状态', Status: '状态', NameFormat: '名称格式', IdentifyingDescriptions: '标识说明',
+  OtherIdentifyingInfo: '其他标识信息', Capabilities: '支持能力', CharacterSet: '字符集',
+  // 通用设置
+  AMTNetworkEnabled: '管理网络已启用', DDNSPeriodicUpdateInterval: '动态域名定期更新间隔', DDNSTTL: '动态域名缓存时间',
+  DDNSUpdateByDHCPServerEnabled: '由动态主机配置服务器更新域名', DDNSUpdateEnabled: '动态域名更新已启用',
+  DHCPSyncRequiresHostname: '动态主机配置同步需要主机名', DHCPv6ConfigurationTimeout: '第六版动态主机配置超时',
+  DigestRealm: '摘要认证域', DomainName: '域名', HostName: '主机名', HostOSFQDN: '操作系统完全限定域名',
+  IdleWakeTimeout: '空闲唤醒超时', NetworkInterfaceEnabled: '网络接口已启用', OemID: '厂商编号',
+  PingResponseEnabled: '响应连通性探测已启用', PowerSource: '电源类型', PreferredAddressFamily: '首选地址族',
+  PresenceNotificationInterval: '在线通知间隔', PrivacyLevel: '隐私级别', RmcpPingResponseEnabled: '响应远程管理探测已启用',
+  SharedFQDN: '共享完全限定域名', ThunderboltDockEnabled: '雷电扩展坞已启用', WsmanOnlyMode: '仅管理协议模式',
+  // 计算机系统
+  Dedicated: '设备用途', OtherDedicatedDescriptions: '其他用途说明', Roles: '角色列表',
+  // 重定向服务 / 远程桌面
+  ListenerEnabled: '重定向端口监听已开启', KVMProtocol: '远程桌面协议类型',
+  BackToBackFbMode: '连续帧缓冲模式', DefaultScreen: '默认屏幕编号', DoubleBufferActive: '双缓冲已激活',
+  DoubleBufferEnabled: '双缓冲已启用', EnabledByMEBx: '已由固件设置启用', GrayscalePixelFormatSupported: '支持灰度像素格式',
+  InitialDecimationModeForLowRes: '低分辨率初始抽帧模式', Is5900PortEnabled: '已启用 5900 端口',
+  OptInPolicy: '用户同意策略', RFBPassword: '远程桌面访问密码', SessionTimeout: '会话超时时间',
+  ZlibControlSupported: '支持压缩传输', CurrentState: '当前状态', RemainingConsecutiveRebootsNum: '剩余连续重启次数',
+  RemoteSession: '远程会话已激活',
+  // 启动与重定向能力
+  AMTSecureBootControl: '安全启动控制', BIOSPause: '固件启动暂停', BIOSReflash: '固件重刷', BIOSSecureBoot: '固件安全启动',
+  BIOSSetup: '进入固件设置', ConfigurationDataReset: '配置数据重置', ForceCDorDVDBoot: '强制光驱启动',
+  ForceDiagnosticBoot: '强制诊断启动', ForceHardDriveBoot: '强制硬盘启动', ForceHardDriveSafeModeBoot: '强制硬盘安全模式启动',
+  ForcePXEBoot: '强制网络启动', ForceUEFIHTTPSBoot: '强制网络地址启动', ForceUEFIPBABoot: '强制预启动环境启动',
+  ForceWinREBoot: '强制恢复环境启动', ForcedProgressEvents: '强制进度事件', IDER: '光驱重定向能力', KeyboardLock: '键盘锁定',
+  PlatformErase: '平台擦除', PowerButtonLock: '电源按钮锁定', ResetButtonLock: '复位按钮锁定', SOL: '串口重定向能力',
+  SecureErase: '安全擦除', SleepButtonLock: '睡眠按钮锁定', UEFIWiFiCoExistenceAndProfileShare: '无线共存与配置共享',
+  UserPasswordBypass: '忽略用户密码', VerbosityQuiet: '静默启动显示', VerbosityScreenBlank: '黑屏启动显示', VerbosityVerbose: '详细启动显示',
+  // 配置服务
+  PasswordModel: '密码模式', ProvisioningMode: '配置模式', ProvisioningServerOTP: '配置服务器一次性密码',
+  ProvisioningState: '配置状态', TrustedDNSSuffix: '受信任域名后缀', ZeroTouchConfigurationEnabled: '零接触配置已启用',
+  // 用户同意服务
+  CanModifyOptInPolicy: '可修改用户同意策略', OptInCodeTimeout: '同意码超时', OptInDisplayTimeout: '同意码显示超时',
+  OptInRequired: '用户同意要求', OptInState: '用户同意状态',
+  // 固件 / 软件
+  VersionString: '版本号', IsEntity: '是否为实体',
+  // 有线网卡
+  DHCPEnabled: '自动获取地址已启用', DefaultGateway: '默认网关', IPAddress: 'IP 地址', IpSyncEnabled: '地址同步已启用',
+  LinkIsUp: '网线已连接', LinkPolicy: '链路策略', MACAddress: '物理地址', PhysicalConnectionType: '物理连接类型',
+  PhysicalNicMedium: '物理网卡介质', SharedDynamicIP: '共享动态地址', SharedMAC: '共享物理地址', SharedStaticIp: '共享静态地址',
+  SubnetMask: '子网掩码',
+  // IPv6
+  CurrentDefaultRouter: '当前默认路由', CurrentPrimaryDNS: '当前首选域名服务器', CurrentSecondaryDNS: '当前备用域名服务器',
+  DefaultRouter: '默认路由', IPv6Address: 'IPv6 地址', InterfaceIDType: '接口标识类型', ManualInterfaceID: '手动接口标识',
+  PrimaryDNS: '首选域名服务器', SecondaryDNS: '备用域名服务器',
+  // 唤醒闹钟
+  StartTime: '唤醒时间', DeleteOnCompletion: '触发后删除', Interval: '重复间隔', LocalTimeSet: '本地时间设置',
+  // 处理器
+  CPUStatus: '处理器状态', CurrentClockSpeed: '当前频率', DeviceID: '设备编号', ExternalBusClockSpeed: '外部总线频率',
+  Family: '处理器家族', MaxClockSpeed: '最大频率', OtherFamilyDescription: '家族说明', Role: '角色', Stepping: '步进',
+  UpgradeMethod: '升级接口',
+  // 内存
+  BankLabel: '内存插槽', Capacity: '容量', ConfiguredMemoryClockSpeed: '配置频率', FormFactor: '封装形式',
+  IsSpeedInMhz: '频率单位为兆赫', Manufacturer: '厂商', MaxMemorySpeed: '最大频率', MemoryType: '内存类型',
+  PartNumber: '部件号', SerialNumber: '序列号', Speed: '频率', Tag: '标签',
+  // 物理部件
+  CanBeFRUed: '支持现场更换', Model: '型号', PackageType: '封装类型', Version: '版本', ManufactureDate: '生产日期',
+  ChassisPackageType: '机箱类型',
+  // 事件日志
+  CurrentNumberOfRecords: '当前记录数', IsFrozen: '已冻结', LastChange: '最后变更时间', LogState: '日志状态',
+  MaxLogSize: '最大日志大小', MaxNumberOfRecords: '最大记录数', MaxRecordSize: '最大记录大小', OverwritePolicy: '覆盖策略',
+  PercentageNearFull: '接近写满百分比', SizeOfHeader: '头部大小', SizeOfRecordHeader: '记录头大小',
+  // 账户与授权
+  Handle: '句柄', DigestUsername: '用户名', AccessPermission: '访问权限', Realms: '权限域', ReturnValue: '返回结果',
+  TotalCount: '账户总数', Handles: '句柄列表',
+  // 事件解码字段
+  '_ts': '时间戳'
+};
+
+const VALUE_MAP = {
+  EnabledState: {0:'未知',1:'其它',2:'已启用',3:'已禁用',4:'正在关机',5:'不适用',6:'已启用（就绪）',7:'未激活',8:'激活中',9:'正在停止',10:'已停止',11:'服务中',12:'启动中',13:'已启用（降级）',32771:'已启用',32768:'已禁用'},
+  RequestedState: {0:'无请求',2:'已启用',3:'已禁用',5:'不适用',7:'未激活',12:'待机'},
+  EnabledDefault: {2:'已启用',3:'已禁用',7:'未激活'},
+  HealthState: {0:'未知',5:'正常',10:'降级',15:'严重',20:'严重故障',25:'正常',30:'警告'},
+  OperationalStatus: {0:'未知',1:'其它',2:'正常',3:'降级',4:'压力过大',5:'预测性故障',6:'错误',7:'不可恢复错误',8:'正在启动',9:'正在停止',10:'已停止',11:'服务中',12:'无数据',13:'已完成',14:'电源模式',15:'正在重定位',16:'正在格式化'},
+  Dedicated: {32:'受管主机'},
+  ProvisioningMode: {0:'未配置',1:'已配置（企业模式）',2:'已配置（客户端模式）'},
+  ProvisioningState: {0:'未激活',1:'正在配置',2:'已配置',3:'正在启用',4:'已启用'},
+  PowerSource: {0:'未知',1:'交流电源',2:'直流电源',3:'电池',4:'不间断电源',5:'其它'},
+  OptInRequired: {0:'无需用户同意',1:'需要用户同意',2:'仅在本地显示时需同意'},
+  OptInState: {0:'尚未请求同意',1:'已请求同意',2:'同意码显示中',3:'已获得用户同意',4:'用户拒绝同意'},
+  PrivacyLevel: {0:'默认',1:'增强隐私',2:'最大隐私'},
+  PreferredAddressFamily: {0:'未知',1:'仅 IPv4',2:'仅 IPv6',3:'IPv4 与 IPv6 均可用'},
+  PasswordModel: {0:'未设置',1:'仅管理员密码',2:'管理员与用户密码'},
+  MemoryType: {20:'DDR（第一代）',21:'DDR2（第二代）',22:'DDR2 全缓冲',24:'DDR3（第三代）',26:'DDR4（第四代）',27:'低功耗 DDR',28:'低功耗 DDR2',29:'低功耗 DDR3',30:'低功耗 DDR4',34:'DDR5（第五代）'},
+  FormFactor: {8:'双列直插内存条（DIMM）',12:'小型双列直插内存条（SO-DIMM）',13:'SRIMM 内存条',7:'单列直插内存条（SIMM）'},
+  PackageType: {3:'机箱',4:'背板',5:'系统主板',6:'模块或板卡',7:'扩展板',8:'子板',9:'板卡'},
+  ChassisPackageType: {1:'其它',2:'未知',3:'台式机',4:'薄型台式机',5:'迷你机箱',6:'迷你塔式',7:'塔式',8:'便携式',9:'笔记本',10:'手提式',11:'手持式',12:'掌上型',13:'一体机',14:'子机箱',15:'空间节省型',16:'超薄型',17:'塔式主机',18:'可扩展机箱',19:'机架式机箱',20:'机架式刀片',21:'刀片机箱',22:'机架式机箱',23:'机柜',24:'立式机柜',30:'平板电脑',31:'转换机箱',32:'半机架',33:'小型机箱',34:'超薄台式机',35:'桌面瘦客户机'},
+  KVMProtocol: {0:'未知',1:'远程桌面标准协议',2:'其它'},
+  LogState: {0:'正常',1:'已满',2:'正在清除'},
+  OverwritePolicy: {0:'未知',1:'先进先覆盖',2:'永不覆盖',3:'循环覆盖'}
+};
+
+const REALM_ZH = {
+  '0': '无权限',
+  '1': '网络管理', '2': '远程控制', '4': '存储管理', '8': '事件日志', '16': '平台管理',
+  '32': '固件设置', '64': '安全审计', '128': '本地用户管理'
+};
+
+const PHRASES_ZH = [
+  [/Intel\(r\)\s*AMT/gi, '英特尔 AMT'],
+  [/Intel\(r\)\s*IPS\s+IPv6\s+Settings/gi, 'IPv6 网络设置'],
+  [/Intel\(r\)\s*IPS/gi, '英特尔 IPS'],
+  [/Intel\(r\)\s*Active\s+Management\s+Technology/gi, '英特尔主动管理技术'],
+  [/Intel\s+Corporation/gi, '英特尔公司'],
+  [/KVM\s+Redirection\s+Settings/gi, '远程桌面重定向设置'],
+  [/KVM\s+Redirection/gi, '远程桌面重定向'],
+  [/Redirection\s+Service/gi, '重定向服务'],
+  [/General\s+Settings/gi, '通用设置'],
+  [/Alarm\s+Clock\s+Service/gi, '闹钟服务'],
+  [/Managed\s+System\s+Base\s+Board/gi, '受管系统主板'],
+  [/Managed\s*System/gi, '受管系统'],
+  [/Ethernet\s+Port\s+Settings/gi, '有线网卡设置'],
+  [/Setup\s+And\s+Configuration\s+Service/gi, '配置服务'],
+  [/Boot\s+Capabilities/gi, '启动与重定向能力'],
+  [/User\s+Consent|Opt-?In/gi, '用户同意'],
+  [/^Flash$/i, '固件'],
+  [/^Default\s+string$/i, '默认值（未填写）'],
+  [/^Default$/i, '默认'],
+  [/^Local$/i, '本地'],
+  [/^Intel$/i, '英特尔']
+];
+
+const CLOCK_KEYS = { CurrentClockSpeed: 1, MaxClockSpeed: 1, ExternalBusClockSpeed: 1, Speed: 1, ConfiguredMemoryClockSpeed: 1, MaxMemorySpeed: 1 };
+
+function isCjkKey(k) {
+  return /[\u4e00-\u9fff]/.test(String(k || ''));
+}
+
+const BOOL_NUM_KEYS = new Set([
+  'AMTNetworkEnabled','DHCPSyncRequiresHostname','NetworkInterfaceEnabled','PingResponseEnabled','RmcpPingResponseEnabled',
+  'ListenerEnabled','SharedFQDN','SharedDynamicIP','SharedMAC','SharedStaticIp','LinkIsUp','IpSyncEnabled','DHCPEnabled',
+  'DoubleBufferEnabled','DoubleBufferActive','EnabledByMEBx','Is5900PortEnabled','ZlibControlSupported',
+  'GrayscalePixelFormatSupported','BackToBackFbMode','AMTSecureBootControl','BIOSSecureBoot','CanModifyOptInPolicy',
+  'IsFrozen','IsEntity','CanBeFRUed','IsSpeedInMhz','DeleteOnCompletion'
+]);
+
+function zhKey(k) {
+  if (FIELD_ZH[k]) return FIELD_ZH[k];
+  if (isCjkKey(k)) return k;
+  return '其他参数';
+}
+
+function zhValue(key, val) {
+  if (val === undefined || val === null) return '—';
+  let s = String(val);
+  if (s === '') return '';
+  if (isCjkKey(key)) return s;
+  if (s === 'Other') return '其他';
+  if (s === 'Unknown') return '未知';
+  if (s === 'true') return '是';
+  if (s === 'false') return '否';
+  if (BOOL_NUM_KEYS.has(key) && (s === '1' || s === '0')) return s === '1' ? '是' : '否';
+  if (key === 'DigestRealm') return s.replace(/^Digest:/, '摘要认证标识：');
+  const map = VALUE_MAP[key];
+  if (map && Object.prototype.hasOwnProperty.call(map, s)) return map[s];
+  if (key === 'Capacity' && /^\d+$/.test(s)) {
+    const kb = Number(s);
+    if (kb >= 1024 * 1024) return (kb / 1024 / 1024).toFixed(0) + ' GB（' + (kb / 1024).toFixed(0) + ' MB）';
+    if (kb >= 1024) return (kb / 1024).toFixed(0) + ' MB';
+    return kb + ' KB';
+  }
+  if (CLOCK_KEYS[key] && /^\d+$/.test(s)) return s + ' 兆赫';
+  if (key === 'Realms') return formatRealms(s);
+  let out = s;
+  for (const [re, rep] of PHRASES_ZH) out = out.replace(re, rep);
+  return out;
+}
+
+function formatRealms(str) {
+  return String(str || '').split(/[,\s]+/).filter(Boolean).map(function(x){
+    return REALM_ZH[x] ? (REALM_ZH[x] + '（' + x + '）') : x;
+  }).join('、');
+}
+
+/* ============================================================
+ * WSMAN 协议封装（与 MeshCommander 一致：SOAP 1.2 + HTTP Digest）
+ * ============================================================ */
+
+function xmlEscape(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c])); }
+
+function buildEnvelope({ action, resourceUri, selectorSet, bodyXml }) {
+  const msgId = 'uuid:' + cryptoRandom();
+  const sel = selectorSet && selectorSet.length
+    ? `<w:SelectorSet>` + selectorSet.map(s=>`<w:Selector Name="${xmlEscape(s.name)}">${xmlEscape(s.value)}</w:Selector>`).join('') + `</w:SelectorSet>`
+    : '';
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<s:Envelope xmlns:s="${NS.soap}" xmlns:a="${NS.addressing}" xmlns:w="${NS.wsman}" xmlns:n="${NS.enumbinding}">
+  <s:Header>
+    <a:Action>${action}</a:Action>
+    <a:To>/wsman</a:To>
+    <w:ResourceURI>${resourceUri}</w:ResourceURI>
+    <a:MessageID>${msgId}</a:MessageID>
+    <a:ReplyTo><a:Address>${NS.addressing}/role/anonymous</a:Address></a:ReplyTo>
+    ${sel}
+    <w:OperationTimeout>PT60S</w:OperationTimeout>
+  </s:Header>
+  <s:Body>${bodyXml || ''}</s:Body>
+</s:Envelope>`;
+}
+
+function cryptoRandom(){ return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:r&0x3|0x8).toString(16);}); }
+
+/** 透传一条 SOAP 报文到后端代理（凭证由服务端会话提供，浏览器不再接触密码） */
+async function callWsman(envelope) {
+  if (!state.conn) throw new Error('尚未登录管理台');
+  const resp = await fetch('/api/wsman', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    body: JSON.stringify({ envelope })
+  });
+  if (resp.status === 401) {
+    window.location.replace('/');
+    throw new Error('会话已过期，请重新登录。');
+  }
+  let data;
+  try { data = await resp.json(); } catch(e) { throw new Error('管理服务返回异常（HTTP ' + resp.status + '）'); }
+  if (data.status === 'error') throw new Error(data.error || '代理错误');
+  state.lastEnvelope = envelope;
+  return data; // { httpStatus, server, body, elapsedMs }
+}
+
+function parseXml(xml){ return new DOMParser().parseFromString(xml, 'application/xml'); }
+function ln(el){ return el.localName || (el.tagName||'').split(':').pop(); }
+function childrenByName(el, name){ return [...el.children].filter(c=>ln(c)===name); }
+
+/** 从 SOAP 响应中提取 Fault 信息 */
+function soapFault(doc){
+  const f = doc.getElementsByTagNameNS(NS.soap, 'Fault');
+  if (!f.length) return null;
+  const reason = doc.getElementsByTagNameNS(NS.soap, 'Reason');
+  const text = doc.getElementsByTagNameNS(NS.soap, 'Text');
+  return { reason: reason.length ? reason[0].textContent.trim() : '', text: text.length ? text[0].textContent.trim() : '' };
+}
+
+/** 解析一个实例元素为 { 属性: 值 } */
+function parseInstance(root){
+  const props = {};
+  for (const c of root.children) {
+    props[ln(c)] = c.textContent.trim();
+  }
+  return props;
+}
+
+/** 收集响应中的资源实例 */
+function collectInstances(doc){
+  const out = [];
+  let sawItems = false;
+  const all = doc.querySelectorAll('*');
+  for (const el of all) {
+    if (ln(el) === 'Items') {
+      sawItems = true;
+      for (const inst of el.children) out.push(parseInstance(inst));
+    }
+  }
+  if (out.length || sawItems) return out;
+  // AMT 16.x 的 Get 响应没有 <Items> 包裹，实例直接位于 Body 下
+  const body = doc.getElementsByTagNameNS(NS.soap, 'Body')[0];
+  if (!body) return out;
+  const skip = new Set(['Fault', 'GetResponse', 'PullResponse', 'EnumerateResponse', 'ReleaseResponse']);
+  const take = (el) => { if (el && el.children.length && !skip.has(ln(el))) out.push(parseInstance(el)); };
+  for (const ch of body.children) {
+    if (skip.has(ln(ch))) {
+      for (const inner of ch.children) take(inner);
+    } else take(ch);
+  }
+  return out;
+}
+
+/** 非 SOAP-Fault 的 HTTP 错误统一转成可读异常（401=凭证问题） */
+function guardHttp(res){
+  if (!res) return res;
+  if (res.httpStatus === 401) throw new Error('认证失败：用户名或密码错误，或账户被临时锁定（HTTP 401）');
+  if (res.httpStatus >= 400) {
+    const doc = parseXml(res.body || '');
+    const f = soapFault(doc);
+    throw new Error(f ? (f.text || f.reason) : ('主机返回错误（HTTP ' + res.httpStatus + '）'));
+  }
+  return res;
+}
+
+/** Get 单个实例 */
+async function wsmanGet(classUri, selectorSet){
+  const res = guardHttp(await callWsman(buildEnvelope({
+    action: NS.transfer + '/Get',
+    resourceUri: classUri,
+    selectorSet,
+    bodyXml: ''
+  })));
+  const doc = parseXml(res.body);
+  const fault = soapFault(doc);
+  if (fault) throw new Error(fault.text || fault.reason);
+  const insts = collectInstances(doc);
+  return { raw: res, doc, instance: insts[0] || null, instances: insts };
+}
+
+/** Enumerate + Pull 循环，返回全部实例 */
+async function wsmanEnumerate(classUri){
+  const enumRes = guardHttp(await callWsman(buildEnvelope({
+    action: NS.enumbinding + '/Enumerate',
+    resourceUri: classUri,
+    bodyXml: `<n:Enumerate xmlns:n="${NS.enumbinding}"/>`
+  })));
+  let doc = parseXml(enumRes.body);
+  let fault = soapFault(doc);
+  if (fault) throw new Error(fault.text || fault.reason);
+
+  let ctx = '';
+  const ctxEl = [...doc.querySelectorAll('*')].find(e=>ln(e)==='EnumerationContext');
+  if (ctxEl) ctx = ctxEl.textContent.trim();
+
+  let all = collectInstances(doc);
+  const hasEnd = (d)=>[...d.querySelectorAll('*')].some(e=>ln(e)==='EndOfSequence');
+  let pages = 0;
+  while (ctx && !hasEnd(doc) && pages < 50) {
+    pages++;
+    const pullRes = await callWsman(buildEnvelope({
+      action: NS.enumbinding + '/Pull',
+      resourceUri: classUri,
+      bodyXml: `<n:Pull xmlns:n="${NS.enumbinding}"><n:EnumerationContext>${xmlEscape(ctx)}</n:EnumerationContext></n:Pull>`
+    }));
+    doc = parseXml(pullRes.body);
+    fault = soapFault(doc);
+    if (fault) break;
+    const got = collectInstances(doc);
+    all = all.concat(got);
+    if (!got.length) break;
+    const next = [...doc.querySelectorAll('*')].find(e=>ln(e)==='EnumerationContext');
+    ctx = next ? next.textContent.trim() : '';
+  }
+  return { raw: enumRes, instances: all };
+}
+
+/** 解析 Invoke 响应：方法输出元素下的字段；重复元素收进 multi 数组 */
+function parseMethodOutput(doc){
+  const body = doc.getElementsByTagNameNS(NS.soap, 'Body')[0];
+  const out = { props: {}, multi: {} };
+  if (!body || !body.children.length) return out;
+  const el = body.children[0];
+  for (const c of el.children) {
+    const k = ln(c), v = c.textContent.trim();
+    if (!(k in out.props)) out.props[k] = v;
+    (out.multi[k] = out.multi[k] || []).push(v);
+  }
+  return out;
+}
+
+/** Invoke 方法；properties 中值以 '<' 开头时按原始 XML 嵌入（用于 EPR 引用参数），其余做文本转义 */
+async function wsmanInvoke(classUri, method, properties, selectorSet){
+  const ns = classUri;
+  const bodyProps = Object.entries(properties || {}).map(([k,v])=>{
+    const raw = String(v).trim().startsWith('<') ? v : xmlEscape(v);
+    return `<n:${xmlEscape(k)}>${raw}</n:${xmlEscape(k)}>`;
+  }).join('');
+  const res = await callWsman(buildEnvelope({
+    action: classUri + '/' + method,
+    resourceUri: classUri,
+    selectorSet,
+    bodyXml: `<n:${method}_INPUT xmlns:n="${ns}">${bodyProps}</n:${method}_INPUT>`
+  }));
+  const doc = parseXml(res.body);
+  const fault = soapFault(doc);
+  if (fault) throw new Error(fault.text || fault.reason);
+  guardHttp(res);
+  const mo = parseMethodOutput(doc);
+  return { raw: res, doc, instance: mo.props, multi: mo.multi };
+}
+
+/* ============================================================
+ * 界面工具
+ * ============================================================ */
+function toast(msg, type=''){
+  const t = $('topToast');
+  if (!t) return;
+  t.textContent = msg; t.className = 'toast ' + type;
+  clearTimeout(toast._tm);
+  if (msg) toast._tm = setTimeout(()=>{ if (t.textContent === msg) { t.textContent=''; t.className='toast'; } }, 5000);
+}
+
+function esc(s){ return xmlEscape(s); }
+
+/** 把实例对象转成 [中文标签, 中文值] 列表；order 用于指定优先显示的字段顺序 */
+function propsView(obj, order){
+  if (!obj) return [];
+  const keys = order && order.length ? order.filter(k=>k in obj) : [];
+  for (const k of Object.keys(obj)) if (!keys.includes(k)) keys.push(k);
+  const used = {};
+  return keys.map(function(k){
+    if (isCjkKey(k)) return [k, obj[k] == null ? '—' : String(obj[k])];
+    let label = FIELD_ZH[k];
+    if (!label) {
+      label = '其他参数';
+      used[label] = (used[label] || 0) + 1;
+      if (used[label] > 1) label += ' ' + used[label];
+    }
+    return [label, zhValue(k, obj[k])];
+  });
+}
+
+function kvTable(obj, order){
+  if (!obj || !Object.keys(obj).length) return '<div class="empty">暂无数据</div>';
+  const rows = propsView(obj, order);
+  return `<div class="kv"><table>` + rows.map(p=>`<tr><td class="k">${esc(p[0])}</td><td class="mono" style="word-break:break-all">${esc(p[1]===''?'—':p[1])}</td></tr>`).join('') + `</table></div>`;
+}
+
+function gridTable(instances, columns){
+  if (!instances || !instances.length) return '<div class="empty">（暂无记录）</div>';
+  const cols = columns || Object.keys(instances[0]);
+  const head = cols.map(c=>`<th>${esc(zhKey(c))}</th>`).join('');
+  const rows = instances.map(inst=>`<tr>` + cols.map(c=>`<td class="mono" style="word-break:break-all">${esc(zhValue(c, inst[c]==null?'':inst[c]))}</td>`).join('') + `</tr>`).join('');
+  return `<div style="overflow:auto"><table class="grid"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+function panelTitle(title, sub){ return `<h2>${esc(title)}${sub?` <span class="muted" style="font-weight:400;font-size:12px">${esc(sub)}</span>`:''}</h2>`; }
+
+function wrapError(e){ return `<div class="note warn">调用失败：${esc(e && e.message ? e.message : e)}</div>`; }
+
+async function loadSafe(fn){
+  try { return await fn(); } catch(e) { return { error: e }; }
+}
+
+/* ============================================================
+ * 二进制记录解码（事件日志 / 审核日志）
+ * ============================================================ */
+function b64Bytes(b64){
+  try { const bin = atob(String(b64).trim()); const out = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i); return out; }
+  catch { return new Uint8Array(0); }
+}
+function u32le(b,o){ return ((b[o]||0) | ((b[o+1]||0)<<8) | ((b[o+2]||0)<<16) | ((b[o+3]||0)<<24)) >>> 0; }
+function u32be(b,o){ return (((b[o]||0)<<24) | ((b[o+1]||0)<<16) | ((b[o+2]||0)<<8) | (b[o+3]||0)) >>> 0; }
+function u16be(b,o){ return ((b[o]||0)<<8) | (b[o+1]||0); }
+function asciiRange(b,s,e){ let out=''; for (let i=s;i<e && i<b.length;i++){ const c=b[i]; if (c>=32 && c<127) out += String.fromCharCode(c); } return out; }
+function hexRange(b,s,e){ return [...b.slice(s,e)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+function fmtTime(sec){ if (!sec) return '—'; const d=new Date(sec*1000); return isNaN(d.getTime()) ? '—' : d.toLocaleString('zh-CN',{hour12:false}); }
+
+// ===== 事件日志中文解码（字段布局与 MeshCommander 一致，21 字节/条）=====
+function hex2(n){ return (Number(n) || 0).toString(16).padStart(2, '0').toUpperCase(); }
+
+// 实体类型（IPMI/Intel AMT 实体编号 → 中文）
+const EVENT_ENTITY_ZH = [
+  '未指定', '其他', '未知', '处理器', '磁盘', '外设', '系统管理模块', '系统主板', '内存模块', '处理器模块',
+  '电源', '扩展卡', '前面板', '背板', '电源系统板', '硬盘背板', '系统内部扩展板', '其他系统板', '处理器板', '电源单元',
+  '电源模块', '电源管理板', '机箱背板', '系统机箱', '子机箱', '其他机箱板', '硬盘仓', '外设仓', '设备仓', '风扇散热',
+  '散热单元', '线缆互连', '内存设备', '系统管理软件', 'BIOS（固件）', '英特尔管理引擎（Intel ME）', '系统总线', '分组', '英特尔管理引擎（Intel ME）', '外部环境',
+  '电池', '处理刀片', '连接交换机', '处理器/内存模块', '输入输出模块', '处理器输入输出模块', '管理控制器固件', 'IPMI 通道', 'PCI 总线', 'PCI Express 总线',
+  'SCSI 总线', 'SATA/SAS 总线', '处理器前端总线'
+];
+function eventEntityZh(n){
+  if (Number.isInteger(n) && n >= 0 && n < EVENT_ENTITY_ZH.length) return EVENT_ENTITY_ZH[n];
+  if (n >= 0x80) return 'OEM 定义实体';
+  return '未知实体（编号 ' + n + '）';
+}
+
+// 常见传感器类型（IPMI 传感器类型代码 → 中文）
+const SENSOR_TYPE_ZH = {
+  0: '未指定', 1: '温度', 2: '电压', 3: '电流', 4: '风扇', 5: '物理安全（机箱）', 6: '平台安全（认证）', 7: '处理器',
+  8: '电源', 9: '电源单元', 10: '散热设备', 11: '其他设备', 12: '内存', 13: '硬盘槽位', 14: '开机自检内存重设',
+  15: '系统固件进度', 16: '事件日志', 17: '看门狗 1', 18: '系统事件', 19: '严重中断', 20: '按键/开关', 21: '模块/板卡',
+  22: '微控制器/协处理器', 23: '扩展卡', 24: '机箱', 25: '芯片组', 26: '其他现场可更换单元', 27: '线缆/互连', 28: '终端器',
+  29: '系统启动/重启', 30: '启动错误', 31: '操作系统启动/安装状态', 32: '操作系统停止/关机', 33: '插槽/连接器',
+  34: '系统电源状态', 35: '看门狗 2', 36: '平台告警', 37: '实体存在', 38: '监控芯片', 39: '局域网（LAN）',
+  40: '管理子系统健康', 41: '电池', 42: '会话审计', 43: '版本变更', 44: '现场可更换单元状态'
+};
+function sensorTypeZh(n){
+  if (n === 192 || n === 193) return '英特尔 AMT 专有传感器';
+  if (n >= 0xC0) return '厂商自定义传感器';
+  return SENSOR_TYPE_ZH[n] || ('未知传感器类型');
+}
+function eventTypeZh(et){
+  if (et === 0x6F) return '传感器特定事件';
+  if (et === 0x01) return '阈值越限事件';
+  if (et >= 0x02 && et <= 0x0C) return '离散状态事件';
+  if (et >= 0x70 && et <= 0x7F) return '厂商自定义事件';
+  if (et === 0x6F + 0x80) return '传感器特定事件（解除）';
+  return '事件类型 0x' + hex2(et);
+}
+
+const FW_ERROR_ZH = [
+  '未指明的固件错误', '系统中未安装物理内存', '没有可用内存：所有已安装内存均发生不可恢复故障',
+  '硬盘/光驱/IDE 设备发生不可恢复故障', '主板发生不可恢复故障', '软盘子系统发生不可恢复故障',
+  '硬盘控制器发生不可恢复故障', 'PS/2 或 USB 键盘发生不可恢复故障', '未找到可移动启动介质',
+  '显示控制器发生不可恢复故障', '未检测到显示设备', '检测到固件（BIOS）ROM 损坏',
+  'CPU 电压不匹配（共用同一供电的处理器电压要求不一致）', 'CPU 主频匹配失败'
+];
+const FW_PROGRESS_ZH = [
+  '未指明的固件进度', '正在初始化内存', '开始初始化并检测硬盘', '正在初始化辅助处理器', '正在进行用户身份认证',
+  '正在进入固件（BIOS）设置界面', '正在配置 USB 资源', '正在配置 PCI 资源', '正在初始化扩展卡（Option ROM）',
+  '正在初始化显示设备', '正在初始化缓存', '正在初始化系统管理总线（SMBus）', '正在初始化键盘控制器',
+  '正在初始化嵌入式控制器/管理控制器', '正在连接扩展坞', '正在启用扩展坞', '正在弹出扩展坞', '正在停用扩展坞',
+  '正在调用操作系统唤醒向量', '开始启动操作系统引导流程', '正在初始化基板/主板', '保留步骤',
+  '正在初始化软盘', '正在检测键盘', '正在检测指点设备', '正在初始化主处理器'
+];
+const OCR_ERROR_ZH = [
+  '', '没有可用的网络连接', '域名或 URI 解析失败', '连接 URI 失败', '本地 URI 上未找到厂商应用程序',
+  'HTTPS TLS 认证失败', 'HTTPS 摘要认证失败', '安全启动验证失败（启动镜像无效）', '未找到 HTTPS 启动文件'
+];
+const OCR_PROGRESS_ZH = [
+  '已从 CSME 收到启动参数', '已成功添加 CSME 启动选项', 'HTTPS URI 名称解析成功', 'HTTPS 连接成功',
+  'HTTPS 启动镜像下载完成', '正在尝试启动', '退出启动服务'
+];
+const OCR_SOURCE_ZH = { 1: '未指定', 2: 'HTTPS', 4: '本地预启动环境（Local PBA）', 8: 'Windows 恢复环境（WinRE）' };
+const WATCHDOG_STATE_ZH = { 1: '未启动', 2: '已停止', 4: '运行中', 8: '已超时', 16: '已挂起' };
+const EVENT_SOURCE_TYPE_ZH = {
+  0: '平台固件（如 BIOS）', 1: 'SMI 处理程序', 2: '独立软件厂商系统管理软件', 3: '告警芯片', 4: 'IPMI',
+  5: 'BIOS 厂商', 6: '主板厂商', 7: '系统集成商', 8: '第三方扩展卡', 9: '操作系统厂商', 10: '网卡', 11: '系统管理卡'
+};
+
+// 将一条事件记录翻译成可读的中文分类与详细说明
+function describeAmtEvent(st, et, off, data, ent){
+  const hx = data.map(hex2).join(' ');
+  const d0 = data[0], d1 = data[1], d2 = data[2], d3 = data[3];
+  const entZh = eventEntityZh(ent);
+
+  // 15：系统固件进度 / 固件错误（BIOS / Intel ME 上报）
+  if (st === 15) {
+    if (d0 === 0xEB) return { cat: '固件错误', desc: '固件上报了无效数据（该事件无法被进一步解析）' };
+    if (off === 0) {
+      return { cat: '固件错误', desc: '固件错误：' + (FW_ERROR_ZH[d1] || ('未定义的固件错误代码 ' + d1 + '（事件数据 ' + hx + '）')) };
+    }
+    if (off === 3) {
+      if (d0 === 0xAA && d1 === 0x30) {
+        return { cat: '一键恢复', desc: '一键恢复（One Click Recovery）失败：' + (OCR_ERROR_ZH[d2] || ('未知错误代码 ' + d2)) };
+      }
+      if (d0 === 0xAA && d1 === 0x40) {
+        const m = { 1: '擦除设备 SSD 时出错', 2: '设备不支持擦除 TPM', 3: '已达到最大擦除次数' };
+        return { cat: '平台擦除', desc: '平台擦除（Platform Erase）：' + (m[d2] || ('状态代码 ' + d2 + '（事件数据 ' + hx + '）')) };
+      }
+      return { cat: '固件错误', desc: '固件上报了' + entZh + '的厂商自定义错误（事件数据 ' + hx + '）' };
+    }
+    if (off === 5) {
+      if (d0 === 0xAA && d1 === 0x30) {
+        if (d2 === 1) {
+          return { cat: '一键恢复', desc: '一键恢复：已成功添加 CSME 启动选项 ' + d3 + '，启动来源为' + (OCR_SOURCE_ZH[d3] || ('编号 ' + d3)) + '（事件数据 ' + hx + '）' };
+        }
+        if (d2 < 7) return { cat: '一键恢复', desc: '一键恢复进度：' + OCR_PROGRESS_ZH[d2] };
+        return { cat: '一键恢复', desc: '一键恢复：未知进度事件 ' + d2 + '（事件数据 ' + hx + '）' };
+      }
+      if (d0 === 0xAA && d1 === 0x40) {
+        if (d2 === 1) {
+          const m = { 2: '开始擦除设备 SSD', 3: '开始擦除设备 TPM', 5: '开始擦除设备并重新加载 BIOS 黄金配置' };
+          return { cat: '平台擦除', desc: '平台擦除：' + (m[d3] || ('开始擦除设备（类型 ' + d3 + '）')) };
+        }
+        if (d2 === 2) {
+          const m = { 2: '设备 SSD 擦除成功', 3: '设备 TPM 擦除成功', 5: 'BIOS 黄金配置重新加载成功' };
+          return { cat: '平台擦除', desc: '平台擦除：' + (m[d3] || ('设备擦除完成（类型 ' + d3 + '）')) };
+        }
+        const m = { 3: '开始整机平台擦除', 4: '清除保留参数', 5: '所有配置项已递减' };
+        return { cat: '平台擦除', desc: '平台擦除：' + (m[d2] || ('状态代码 ' + d2 + '（事件数据 ' + hx + '）')) };
+      }
+      return { cat: '固件进度', desc: '固件上报了' + entZh + '的厂商自定义进度事件（事件数据 ' + hx + '）' };
+    }
+    const p = FW_PROGRESS_ZH[d1];
+    return { cat: '固件启动进度', desc: '固件启动进度：' + (p || ('未定义的进度代码 ' + d1 + '（事件数据 ' + hx + '）')) };
+  }
+
+  // 18：系统事件（Intel AMT 代理看门狗状态变更）
+  if (st === 18 && d0 === 0xAA) {
+    const id = hex2(data[4]) + hex2(data[3]) + hex2(data[2]) + hex2(data[1]) + '-' + hex2(data[6]) + hex2(data[5]) + '-…';
+    return { cat: '代理看门狗', desc: '代理看门狗（标识 ' + id + '）状态变更为：' + (WATCHDOG_STATE_ZH[data[7]] || ('状态代码 ' + data[7])) };
+  }
+
+  // 5：物理安全 / 机箱入侵
+  if (st === 5 && off === 0) {
+    return { cat: '机箱安全', desc: '机箱入侵：检测到机箱盖被打开或机箱被非法开启' };
+  }
+
+  // 192：Intel AMT 安全策略 / 重定向会话
+  if (st === 192 && off === 0 && d0 === 0xAA && d1 === 0x30) {
+    const m = {
+      0: '远程串口重定向（SOL）会话已建立',
+      1: '远程串口重定向（SOL）会话已结束，本地用户控制已恢复',
+      2: '远程光驱重定向（IDE-R）会话已建立',
+      3: '远程光驱重定向（IDE-R）会话已结束，本地用户控制已恢复'
+    };
+    if (m[d2]) return { cat: '远程重定向会话', desc: m[d2] };
+  }
+  if (st === 192) {
+    if (d2 === 0) return { cat: '网络安全策略', desc: '触发安全策略：部分或全部发送（TX）方向的网络流量已被阻断' };
+    if (d2 === 2) return { cat: '网络安全策略', desc: '触发安全策略：部分或全部接收（RX）方向的网络流量已被阻断' };
+    return { cat: '网络安全策略', desc: '触发网络安全策略：部分网络流量已被限制（事件数据 ' + hx + '）' };
+  }
+
+  // 36：Intel AMT 网络过滤器命中
+  if (st === 36) {
+    const handle = ((d1 << 24) + (d2 << 16) + (d3 << 8) + data[4]) >>> 0;
+    const nic = (d0 === 0xAA) ? '有线网卡' : ('#' + d0 + ' 网卡');
+    if (handle === 4294967293) return { cat: '网络过滤器', desc: '网络过滤器命中：' + nic + '上匹配到“所有接收数据包过滤规则”' };
+    if (handle === 4294967292) return { cat: '网络过滤器', desc: '网络过滤器命中：' + nic + '上匹配到“所有发送数据包过滤规则”' };
+    if (handle === 4294967290) return { cat: '网络过滤器', desc: '网络过滤器命中：' + nic + '上匹配到“伪造数据包过滤规则”' };
+    return { cat: '网络过滤器', desc: '网络过滤器命中：' + nic + '上匹配到编号为 ' + handle + ' 的过滤规则' };
+  }
+
+  // 193：Intel AMT 平台/端点安全事件
+  if (st === 193) {
+    if (d0 === 0xAA && d1 === 0x30 && d2 === 0x00 && d3 === 0x00) return { cat: '远程连接请求', desc: '用户请求建立远程管理连接' };
+    if (d0 === 0xAA && d1 === 0x20 && d2 === 0x03 && d3 === 0x01) return { cat: '端点安全检查', desc: '端点访问控制（EAC）错误：Intel AMT 的网络访问控制（NAC）已禁用时仍尝试获取安全状态' };
+    if (d0 === 0xAA && d1 === 0x20 && d2 === 0x04 && d3 === 0x00) return { cat: '硬件资产信息', desc: '硬件资产信息（HWA）错误：发生一般性错误' };
+    return { cat: '英特尔 AMT 专有事件', desc: '英特尔 AMT 管理引擎专有事件（事件数据 ' + hx + '）' };
+  }
+
+  // 6：平台安全 / 认证失败
+  if (st === 6) {
+    const times = d1 + (d2 << 8);
+    return { cat: '安全认证', desc: '检测到认证失败，累计失败 ' + times + ' 次；系统可能正遭受暴力破解或未授权访问' };
+  }
+  if (st === 30) return { cat: '启动错误', desc: '未检测到可启动介质' };
+  if (st === 32) return { cat: '操作系统状态', desc: '操作系统停止响应（死机）或发生电源中断' };
+  if (st === 35) {
+    if (d0 === 64) return { cat: '启动错误', desc: 'BIOS 开机自检（POST）看门狗超时，主机未能在限定时间内完成自检' };
+    return { cat: '启动错误', desc: '系统启动失败' };
+  }
+  if (st === 37) return { cat: '系统启动', desc: '系统固件已开始运行（至少有一个处理器正在正常执行）' };
+
+  // 其他传感器类型：给出中文传感器名称与原始数据，避免只显示数字
+  const sn = sensorTypeZh(st);
+  return {
+    cat: sn + '事件',
+    desc: entZh + '上报了' + sn + '事件（' + eventTypeZh(et) + '，事件偏移 0x' + hex2(off) + '，事件数据 ' + hx + '）'
+  };
+}
+
+function eventSeverityInfo(sev){
+  if (sev >= 16) return { key: 'error', text: '错误', cls: 'r' };
+  if (sev >= 8) return { key: 'warn', text: '警告', cls: 'y' };
+  if (sev === 4) return { key: 'info', text: '正常', cls: 'g' };
+  if (sev === 1) return { key: 'info', text: '提示', cls: 'gray' };
+  return { key: 'info', text: '信息', cls: 'gray' };
+}
+
+// 事件日志记录（21 字节）：时间戳、设备地址、传感器类型、事件类型、偏移、事件源类型、严重级别、传感器号、实体、实体实例、事件数据
+function decodeEventRecord(b64){
+  const b = b64Bytes(b64);
+  if (b.length < 13) return null;
+  const ts = u32le(b, 0);
+  const data = [];
+  for (let i = 13; i < 21; i++) data.push(b[i] || 0);
+  const st = b[5], et = b[6], off = b[7], src = b[8], sev = b[9], sn = b[10], ent = b[11], inst = b[12];
+  const info = describeAmtEvent(st, et, off, data, ent);
+  const sInfo = eventSeverityInfo(sev);
+  // 固件启动进度属于正常流程记录：部分 BIOS 上报时会把严重级别写成 16，这里按“信息”展示，原始级别仍保留在技术详情中
+  if (info.cat === '固件启动进度') { sInfo.key = 'info'; sInfo.text = '信息'; sInfo.cls = 'gray'; }
+  return {
+    '_ts': ts,
+    '_lv': sInfo.key,
+    '时间': fmtTime(ts),
+    '级别': sInfo.text,
+    '_sevCls': sInfo.cls,
+    '来源': eventEntityZh(ent),
+    '事件分类': info.cat,
+    '详细说明': info.desc,
+    '_raw': {
+      '传感器类型': sensorTypeZh(st) + '（' + st + '，0x' + hex2(st) + '）',
+      '事件类型': eventTypeZh(et) + '（' + et + '，0x' + hex2(et) + '）',
+      '事件偏移': '0x' + hex2(off) + '（' + off + '）',
+      '事件源类型': '0x' + hex2(src) + '（' + src + '）' + (EVENT_SOURCE_TYPE_ZH[src] ? '，' + EVENT_SOURCE_TYPE_ZH[src] : ''),
+      '严重级别代码': sev + '（0x' + hex2(sev) + '）',
+      '传感器编号': String(sn),
+      '实体 / 实例': eventEntityZh(ent) + '（' + ent + '） / 实例 ' + inst,
+      '事件数据': data.map(hex2).join(' '),
+      '原始记录（Base64）': String(b64 || '').trim()
+    }
+  };
+}
+
+// 渲染中文详细事件列表
+function renderEventItems(rows){
+  if (!rows.length) return '<div class="empty">当前筛选条件下没有事件记录</div>';
+  return '<div class="ev-list">' + rows.map(function(r){
+    const raw = Object.entries(r._raw || {}).map(function(p){
+      return `<div><b>${esc(p[0])}：</b>${esc(p[1])}</div>`;
+    }).join('');
+    return `<div class="ev-item">
+      <div class="ev-top">
+        <span class="badge ${r._sevCls}">${esc(r['级别'])}</span>
+        <span class="ev-time">${esc(r['时间'])}</span>
+        <span class="ev-src">来源：${esc(r['来源'])}</span>
+        <span class="ev-cat">${esc(r['事件分类'])}</span>
+      </div>
+      <div class="ev-desc">${esc(r['详细说明'])}</div>
+      <details class="ev-more"><summary>查看技术详情（原始字段）</summary><div class="ev-raw">${raw}</div></details>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+const INITIATOR_TYPE = {0:'网页摘要认证',1:'域认证',2:'本地',3:'远程桌面默认端口'};
+// 审核日志记录：应用编号、事件编号、发起者类型、发起者、时间戳、网络位置类型/地址、扩展数据
+function decodeAuditRecord(b64){
+  const b = b64Bytes(b64);
+  if (b.length < 10) return null;
+  const appId = u16be(b,0), eventId = u16be(b,2), it = b[4];
+  let ptr = 5, initiator = '';
+  if (it === 0) { const len = b[ptr++] || 0; initiator = asciiRange(b, ptr, ptr+len); ptr += len; }
+  else if (it === 1) { ptr = 9; const len = b[ptr++] || 0; initiator = '账户标识 ' + asciiRange(b, ptr, ptr+len); ptr += len; }
+  else if (it === 2) initiator = '本地';
+  else if (it === 3) initiator = '远程桌面默认端口';
+  let ts = 0;
+  if (ptr + 4 <= b.length) { ts = u32be(b, ptr); ptr += 4; }
+  let locType = '', netAddr = '', ext = '';
+  if (ptr < b.length) { locType = b[ptr++]; }
+  if (ptr < b.length) { const nl = b[ptr++] || 0; netAddr = asciiRange(b, ptr, ptr+nl); ptr += nl; }
+  if (ptr < b.length) { const exl = b[ptr++] || 0; ext = hexRange(b, ptr, ptr+exl); }
+  return { '_ts': ts, '时间': fmtTime(ts), '应用编号': appId, '事件编号': eventId, '发起者类型': INITIATOR_TYPE[it] || it, '发起者': initiator || '—', '网络位置类型': locType, '网络地址': netAddr || '—', '扩展数据（十六进制）': ext || '—' };
+}
+
+function stripTs(rows){ return rows.map(r=>{ const o = {}; for (const k of Object.keys(r)) if (k !== '_ts') o[k] = r[k]; return o; }); }
+
+/* ============================================================
+ * 各面板渲染
+ * ============================================================ */
+const POWER_LABEL = {2:'开机',4:'睡眠',5:'循环上电',7:'休眠',8:'强制关机',10:'硬件复位',12:'软关机',14:'软复位',100:'上电并进入固件设置',101:'复位并进入固件设置',400:'复位并从网络启动',401:'上电并从网络启动'};
+const POWER_ACTIONS = [
+  {v:2,label:'开机',desc:'从关机或休眠状态上电，进入正常运行状态'},
+  {v:4,label:'睡眠',desc:'进入待机状态（S3），内存保持供电'},
+  {v:5,label:'循环上电',desc:'先断电再重新上电，相当于拔插电源'},
+  {v:7,label:'休眠',desc:'进入休眠状态（S4），当前会话保存到磁盘'},
+  {v:8,label:'强制关机',desc:'立即切断主机电源（非正常关机）'},
+  {v:10,label:'硬件复位',desc:'硬件级重启，不等待操作系统响应'},
+  {v:12,label:'软关机',desc:'请求操作系统优雅关机'},
+  {v:14,label:'软复位',desc:'请求操作系统优雅关机后再重启'},
+  {v:100,label:'上电并进入固件设置',desc:'开机并直接进入主板固件设置界面'},
+  {v:101,label:'复位并进入固件设置',desc:'重启并直接进入主板固件设置界面'},
+  {v:400,label:'复位并从网络启动',desc:'重启并通过网卡网络启动'},
+  {v:401,label:'上电并从网络启动',desc:'开机并通过网卡网络启动'}
+];
+
+async function renderStatus(){
+  const navAtStart = state.nav;
+  const main = $('main');
+  main.innerHTML = panelTitle('系统状态', state.conn?.name || '') + `<div class="body"><div class="note">正在读取系统信息…</div></div>`;
+  const [cs, gs, redir, kvm, sap, boot, sw, setup, optin] = await Promise.all([
+    loadSafe(()=>wsmanGet(NS.cim+'CIM_ComputerSystem',[{name:'Name',value:'ManagedSystem'}])),
+    loadSafe(()=>wsmanGet(NS.amt+'AMT_GeneralSettings')),
+    loadSafe(()=>wsmanGet(NS.amt+'AMT_RedirectionService')),
+    loadSafe(()=>wsmanGet(NS.ips+'IPS_KVMRedirectionSettingData')),
+    loadSafe(()=>wsmanGet(NS.cim+'CIM_KVMRedirectionSAP')),
+    loadSafe(()=>wsmanGet(NS.amt+'AMT_BootCapabilities')),
+    loadSafe(()=>wsmanEnumerate(NS.cim+'CIM_SoftwareIdentity')),
+    loadSafe(()=>wsmanGet(NS.amt+'AMT_SetupAndConfigurationService')),
+    loadSafe(()=>wsmanGet(NS.ips+'IPS_OptInService'))
+  ]);
+  const csI = cs.instance || {}, gsI = gs.instance || {}, rdI = redir.instance || {}, sapI = sap.instance || {}, bootI = boot.instance || {}, optI = optin.instance || {};
+  const softs = sw.instances || [];
+  const ver = (softs.find(x=>/flash/i.test(x.InstanceID||'')) || softs[0] || {}).VersionString || '';
+  const features = [
+    {label:'串口重定向能力', on: bootI.SOL === 'true', detail: bootI.SOL === 'true' ? '已具备' : '未开启或未检测到'},
+    {label:'光驱重定向能力', on: bootI.IDER === 'true', detail: bootI.IDER === 'true' ? '已具备' : '未开启或未检测到'},
+    {label:'远程桌面重定向', on: Boolean(sapI.EnabledState && sapI.EnabledState !== '3'), detail: '启用状态：' + zhValue('EnabledState', sapI.EnabledState)},
+    {label:'重定向端口监听', on: rdI.ListenerEnabled === 'true', detail: rdI.ListenerEnabled === 'true' ? '已开启' : '未开启'},
+    {label:'固件设置 / 网络启动能力', on: bootI.BIOSSetup === 'true' && bootI.ForcePXEBoot === 'true', detail: '进入固件设置：' + zhValue('BIOSSetup', bootI.BIOSSetup) + '；网络启动：' + zhValue('ForcePXEBoot', bootI.ForcePXEBoot)},
+    {label:'用户同意策略', on: optI.OptInRequired === '0', detail: optI.OptInRequired === '0' ? '无需用户同意' : ('需要用户在远程屏幕确认同意码（' + zhValue('OptInRequired', optI.OptInRequired) + '）')}
+  ];
+  const hostInfo = {
+    '名称': zhValue('ElementName', csI.Name) || '—',
+    '元素名称': zhValue('ElementName', csI.ElementName) || '—',
+    '启用状态': zhValue('EnabledState', csI.EnabledState) || '—',
+    '设备用途': zhValue('Dedicated', csI.Dedicated) || '—',
+    '固件版本': ver || '—',
+    '配置模式': zhValue('ProvisioningMode', setup.instance?.ProvisioningMode) || '—',
+    '配置状态': zhValue('ProvisioningState', setup.instance?.ProvisioningState) || '—',
+    '零接触配置': zhValue('ZeroTouchConfigurationEnabled', setup.instance?.ZeroTouchConfigurationEnabled) || '—'
+  };
+  if (state.nav !== navAtStart) return;
+  main.innerHTML = panelTitle('系统状态', `${state.conn?.host} · ${state.conn?.tls?'加密连接（TLS）':'明文连接'} · 端口 ${state.conn?.port}`) + `
+    <div class="body">
+      <div class="row">
+        <div class="card"><h2>主机信息</h2><div class="body">${kvTable(hostInfo)}</div></div>
+        <div class="card"><h2>通用设置</h2><div class="body">${kvTable(gsI,['HostName','DomainName','HostOSFQDN','NetworkInterfaceEnabled','PingResponseEnabled','AMTNetworkEnabled','WsmanOnlyMode','SharedFQDN','DigestRealm','PreferredAddressFamily'])}</div></div>
+      </div>
+      <div class="card"><h2>功能状态</h2><div class="body">
+        ${features.map(f=>`<div style="padding:6px 0"><span class="badge ${f.on?'g':'gray'}">${f.on?'已启用':'未启用 / 需确认'}</span> ${esc(f.label)} <span class="muted" style="font-size:12px">— ${esc(f.detail)}</span></div>`).join('')}
+      </div></div>
+      ${gs.error?wrapError(gs.error):''}${cs.error?wrapError(cs.error):''}
+    </div>`;
+}
+
+async function renderPower(){
+  const main = $('main');
+  main.innerHTML = panelTitle('电源操作') + `<div class="body">
+    <div class="note warn">电源操作会立即作用于目标主机，请确认当前处于维护窗口并已保存主机上的重要数据。控制通道与 MeshCommander 相同，通过电源管理服务下发请求。</div>
+    <div class="pgrid">
+      ${POWER_ACTIONS.map(a=>`<div class="pcard"><h3>${a.label}</h3><p>${a.desc}</p><button class="btn" data-power="${a.v}" data-label="${a.label}">执行「${a.label}」</button></div>`).join('')}
+    </div>
+    <div id="powerResult" style="margin-top:14px"></div>
+  </div>`;
+  main.querySelectorAll('[data-power]').forEach(b=>b.onclick=async()=>{
+    const v = b.dataset.power, label = b.dataset.label;
+    if (!window.confirm(`确定要对目标主机执行「${label}」吗？该操作会立即生效。`)) return;
+    const resEl = $('powerResult');
+    resEl.innerHTML = `<div class="note">正在下发「${esc(label)}」…</div>`;
+    try {
+      const out = await wsmanInvoke(NS.cim+'CIM_PowerManagementService','RequestPowerStateChange',{
+        PowerState: v,
+        ManagedElement: `<a:ReferenceParameters xmlns:a="${NS.addressing}">
+          <w:ResourceURI xmlns:w="${NS.wsman}">${NS.cim}CIM_ComputerSystem</w:ResourceURI>
+          <w:SelectorSet xmlns:w="${NS.wsman}"><w:Selector Name="Name">ManagedSystem</w:Selector></w:SelectorSet>
+        </a:ReferenceParameters>`
+      });
+      const rv = out.instance?.ReturnValue ?? '0';
+      const ok = Number(rv) === 0;
+      resEl.innerHTML = `<div class="note ${ok?'':'warn'}">动作「${esc(label)}」已下发（动作编号 ${v}），${ok ? '主机已接受该请求。' : '返回结果：' + esc(rv) + '，请检查主机状态。'}</div>`;
+    } catch(e){ resEl.innerHTML = wrapError(e); }
+  });
+}
+
+/* ---------- 远程桌面（真实 RFB 客户端） ---------- */
+const KVM_KEYSYM = {
+  Backspace:0xff08, Tab:0xff09, Enter:0xff0d, NumpadEnter:0xff0d, ShiftLeft:0xffe1, ShiftRight:0xffe2,
+  ControlLeft:0xffe3, ControlRight:0xffe4, AltLeft:0xffe9, AltRight:0xffea, MetaLeft:0xffe7, MetaRight:0xffe8,
+  CapsLock:0xffe5, Escape:0xff1b, Space:0x20, PageUp:0xff55, PageDown:0xff56, End:0xff57, Home:0xff50,
+  ArrowLeft:0xff51, ArrowUp:0xff52, ArrowRight:0xff53, ArrowDown:0xff54, Insert:0xff63, Delete:0xffff,
+  Pause:0xff13, PrintScreen:0xff61, ScrollLock:0xff14, NumLock:0xff7f, ContextMenu:0xff67,
+  F1:0xffbe, F2:0xffbf, F3:0xffc0, F4:0xffc1, F5:0xffc2, F6:0xffc3, F7:0xffc4, F8:0xffc5, F9:0xffc6, F10:0xffc7, F11:0xffc8, F12:0xffc9,
+  Backquote:0x60, Minus:0x2d, Equal:0x3d, BracketLeft:0x5b, BracketRight:0x5d, Backslash:0x5c, Semicolon:0x3b, Quote:0x27,
+  Comma:0x2c, Period:0x2e, Slash:0x2f, NumpadMultiply:0xffaa, NumpadAdd:0xffab, NumpadSubtract:0xffad, NumpadDecimal:0xffae, NumpadDivide:0xffaf
+};
+
+const kvm = {
+  ws: null,
+  stage: 'idle',        // idle | connecting | rfb | live | error
+  stageRfb: 'version',  // version | sec_types | sec_result | server_init | normal
+  ctx: null,
+  rx: { buf: new Uint8Array(256 * 1024), pos: 0, len: 0 },
+  curUpdate: null,
+  pendingResize: null,
+  fbReqSent: false,
+  extReady: false,
+  screenW: 0, screenH: 0,
+  frameCount: 0,
+  statsAt: 0,
+  pixelLut: null,
+  tileCache: new Map(),
+  pressed: new Set(),
+  pointerDown: false,
+  pointerMask: 0,
+  pointerPending: null,
+  rafPending: false,
+  kbHint: '',
+  lastError: ''
+};
+
+function kvmRxReset(){ kvm.rx.pos = 0; kvm.rx.len = 0; }
+function kvmRxAppend(u8){
+  const rx = kvm.rx;
+  const need = rx.len + u8.length;
+  if (need > rx.buf.length) {
+    let cap = rx.buf.length;
+    while (cap < need) cap *= 2;
+    const nb = new Uint8Array(cap);
+    nb.set(rx.buf.subarray(0, rx.len));
+    rx.buf = nb;
+  }
+  rx.buf.set(u8, rx.len);
+  rx.len += u8.length;
+}
+function kvmRxCompact(){
+  const rx = kvm.rx;
+  if (rx.pos > 0) {
+    if (rx.pos < rx.len) rx.buf.copyWithin(0, rx.pos, rx.len);
+    rx.len -= rx.pos;
+    rx.pos = 0;
+  }
+}
+function kvmAvail(){ return kvm.rx.len - kvm.rx.pos; }
+
+function kvmSend(bytes){
+  if (kvm.ws && kvm.ws.readyState === 1) {
+    try { kvm.ws.send(bytes); } catch(e) { /* ignore */ }
+  }
+}
+function kvmSendExt(cmd, val){
+  // ClientCutText: type=6, 3 字节填充, 4 字节大端长度, 负载 "\0KvmExtCmd\0" + cmd + [val]
+  const tag = '\0KvmExtCmd\0';
+  const plen = tag.length + 1 + (val === undefined ? 0 : 1);
+  const b = new Uint8Array(8 + plen);
+  const dv = new DataView(b.buffer);
+  b[0] = 6; dv.setUint32(4, plen, false);
+  for (let i = 0; i < tag.length; i++) b[8 + i] = tag.charCodeAt(i);
+  b[8 + tag.length] = cmd;
+  if (val !== undefined) b[8 + tag.length + 1] = val;
+  kvmSend(b);
+}
+function kvmRequestFrame(incremental){
+  if (!kvm.screenW || !kvm.screenH) return;
+  const b = new Uint8Array(10);
+  const dv = new DataView(b.buffer);
+  b[0] = 3; b[1] = incremental ? 1 : 0;
+  dv.setUint16(6, kvm.screenW, false);
+  dv.setUint16(8, kvm.screenH, false);
+  kvmSend(b);
+}
+function kvmPixelLut(){
+  if (kvm.pixelLut) return kvm.pixelLut;
+  const lut = new Uint32Array(256);
+  for (let v = 0; v < 256; v++) {
+    const r = v & 0xE0;
+    const g = (v & 0x1C) << 3;
+    let b = (v & 3) << 6;
+    if (b > 127) b += 32;
+    lut[v] = ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+  }
+  kvm.pixelLut = lut;
+  return lut;
+}
+function kvmApplySize(w, h){
+  const canvas = $('kvmCanvas');
+  kvm.screenW = w; kvm.screenH = h;
+  kvm.tileCache = new Map();
+  if (canvas) {
+    canvas.width = w; canvas.height = h;
+    kvm.ctx = canvas.getContext('2d', { alpha: false });
+    if (kvm.ctx) { kvm.ctx.fillStyle = '#000'; kvm.ctx.fillRect(0, 0, w, h); }
+  }
+  const res = $('kvmRes'); if (res) res.textContent = `分辨率 ${w} × ${h}`;
+}
+function kvmDrawTile(x, y, w, h, bytes){
+  const ctx = kvm.ctx;
+  if (!ctx) return;
+  const key = w + 'x' + h;
+  let img = kvm.tileCache.get(key);
+  if (!img) { img = new ImageData(w, h); kvm.tileCache.set(key, img); }
+  const out = new Uint32Array(img.data.buffer);
+  const lut = kvmPixelLut();
+  const n = w * h;
+  for (let i = 0; i < n; i++) out[i] = lut[bytes[i]];
+  try { ctx.putImageData(img, x, y); } catch(e) { /* 画布尺寸极端情况忽略单块 */ }
+}
+
+function kvmSetState(text, cls){
+  const el = $('kvmState');
+  if (el) { el.textContent = text; el.className = 'badge ' + (cls || 'gray'); }
+}
+function kvmShowOverlay(html){
+  const ov = $('kvmOverlay');
+  if (!ov) return;
+  ov.innerHTML = html;
+  ov.classList.remove('hidden');
+}
+function kvmHideOverlay(){
+  const ov = $('kvmOverlay');
+  if (ov) ov.classList.add('hidden');
+}
+function kvmUpdateButtons(){
+  const connectBtn = $('kvmConnectBtn'), discBtn = $('kvmDisconnectBtn'), cadBtn = $('kvmCadBtn'), fullBtn = $('kvmFullBtn');
+  if (!connectBtn) return;
+  const active = kvm.stage === 'connecting' || kvm.stage === 'rfb' || kvm.stage === 'live';
+  connectBtn.disabled = active;
+  discBtn.disabled = !active;
+  cadBtn.disabled = !active;
+  fullBtn.disabled = !(kvm.screenW > 0);
+  const hint = $('kvmKbHint');
+  if (hint) {
+    const canvas = $('kvmCanvas');
+    const focused = canvas && document.activeElement === canvas;
+    hint.textContent = focused && active ? '键盘已捕获 · 按 Alt+Esc 释放' : (active ? '点击画面后可操作键盘' : '');
+  }
+  const stageEl = $('kvmStage');
+  const canvas = $('kvmCanvas');
+  if (stageEl && canvas) stageEl.classList.toggle('kb-captured', document.activeElement === canvas && active);
+}
+function kvmCloseSocket(){
+  const ws = kvm.ws;
+  kvm.ws = null;
+  if (ws) {
+    try { ws.onopen = null; ws.onmessage = null; ws.onerror = null; ws.onclose = null; ws.close(1000); } catch(e) {}
+  }
+  for (const ks of kvm.pressed) { try { kvmSendKey(false, ks, true); } catch(e) {} }
+  kvm.pressed.clear();
+  kvm.pointerDown = false; kvm.pointerMask = 0; kvm.pointerPending = null;
+}
+function kvmFail(message){
+  kvmCloseSocket();
+  kvm.lastError = message || '远程桌面连接失败。';
+  kvm.stage = 'error';
+  kvmSetState('连接失败', 'r');
+  kvmShowOverlay(`<div class="big err">无法显示远程桌面画面</div><div>${esc(kvm.lastError)}</div><div class="muted">请确认主机已启用远程桌面重定向且通道未被其它客户端占用，然后点击“启动远程桌面”重试。</div>`);
+  kvmUpdateButtons();
+}
+function kvmStopped(message){
+  kvmCloseSocket();
+  kvm.stage = 'idle';
+  kvmSetState('未连接', 'gray');
+  kvmShowOverlay(`<div class="big">${esc(message || '远程桌面已断开')}</div><div>点击上方“启动远程桌面”可重新建立连接并查看主机实时画面。</div>`);
+  kvmUpdateButtons();
+}
+
+function kvmStart(){
+  if (!state.connected) return;
+  kvmCloseSocket();
+  kvmRxReset();
+  kvm.curUpdate = null; kvm.pendingResize = null;
+  kvm.fbReqSent = false; kvm.extReady = false;
+  kvm.stageRfb = 'version';
+  kvm.frameCount = 0; kvm.statsAt = 0;
+  kvm.pixelLut = null; kvm.tileCache = new Map();
+  kvm.pressed = new Set();
+  kvm.pointerDown = false; kvm.pointerMask = 0; kvm.pointerPending = null;
+  kvm.stage = 'connecting';
+  kvm.lastError = '';
+  const canvas = $('kvmCanvas');
+  if (canvas) kvm.ctx = canvas.getContext('2d', { alpha: false });
+  const res = $('kvmRes'); if (res) res.textContent = '分辨率 —';
+  const stats = $('kvmStats'); if (stats) stats.textContent = '';
+  kvmSetState('正在连接', 'y');
+  kvmShowOverlay(`<div class="spin"></div><div class="big">正在建立远程桌面连接…</div><div class="muted">服务端正在通过加密重定向通道完成摘要认证</div>`);
+  kvmUpdateButtons();
+
+  let ws;
+  try {
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/kvm');
+    ws.binaryType = 'arraybuffer';
+  } catch(e) {
+    kvmFail('无法创建远程桌面连接：' + (e && e.message ? e.message : '浏览器不支持 WebSocket'));
+    return;
+  }
+  kvm.ws = ws;
+  ws.onmessage = (ev) => { if (kvm.ws !== ws) return; kvmHandleMessage(ev); };
+  ws.onerror = () => { /* 错误详情由随后到达的关闭事件处理 */ };
+  ws.onclose = (ev) => {
+    if (kvm.ws !== ws) return;
+    kvm.ws = null;
+    if (kvm.stage === 'connecting' || kvm.stage === 'rfb' || kvm.stage === 'live') {
+      kvmFail('与面板服务的远程桌面连接已断开（' + (ev.code || '连接关闭') + '）。');
+    }
+  };
+}
+
+function kvmStop(silent){
+  if (!kvm.ws && kvm.stage === 'idle') return;
+  kvmCloseSocket();
+  kvm.stage = 'idle';
+  if ($('kvmState')) {
+    kvmSetState('未连接', 'gray');
+    kvmShowOverlay(`<div class="big">${silent ? '远程桌面已断开' : '远程桌面已断开'}</div><div>点击上方“启动远程桌面”可重新建立连接并查看主机实时画面。</div>`);
+    kvmUpdateButtons();
+  }
+}
+
+function kvmHandleMessage(ev){
+  if (typeof ev.data === 'string') {
+    let m;
+    try { m = JSON.parse(ev.data); } catch(e) { return; }
+    if (!m || !m.type) return;
+    if (m.type === 'status') {
+      if (m.state === 'connecting') {
+        kvmShowOverlay(`<div class="spin"></div><div class="big">${esc(m.text || '正在建立远程桌面连接…')}</div>`);
+      } else if (m.state === 'ready') {
+        if (kvm.stage !== 'live') {
+          kvm.stage = 'rfb';
+          kvmSetState('正在协商画面', 'y');
+          kvmShowOverlay(`<div class="spin"></div><div class="big">${esc(m.text || '安全通道已建立，正在协商远程桌面协议…')}</div>`);
+          kvmUpdateButtons();
+        }
+      }
+      return;
+    }
+    if (m.type === 'error') { kvmFail(m.message || '远程桌面连接失败。'); return; }
+    if (m.type === 'closed') {
+      if (kvm.stage === 'live' || kvm.stage === 'rfb' || kvm.stage === 'connecting') {
+        kvmStopped(m.message || '远程桌面已断开');
+      }
+      return;
+    }
+    return;
+  }
+  if (ev.data instanceof ArrayBuffer) {
+    kvmRxAppend(new Uint8Array(ev.data));
+    kvmPumpRfb();
+  }
+}
+
+function kvmOnServerInit(w, h){
+  kvmApplySize(w, h);
+  kvm.curUpdate = null; kvm.pendingResize = null;
+  kvm.fbReqSent = false; kvm.extReady = false;
+  kvm.stageRfb = 'normal';
+  // 1) 像素格式切换为 8 位 RGB332（与 MeshCommander 默认一致，AMT 16.x 必须如此才回画面）
+  kvmSend(new Uint8Array([0,0,0,0, 8,8,0,1, 0,7, 0,7, 0,3, 5,2,0, 0,0,0]));
+  // 2) 仅声明 RAW(0) 与 DesktopSize(-223) 两种编码：类型(1)+填充(1)+数量(2)+2×4 字节 = 12 字节
+  const enc = new Uint8Array(12); const edv = new DataView(enc.buffer);
+  enc[0] = 2; edv.setUint16(2, 2, false); edv.setInt32(4, 0, false); edv.setInt32(8, -223, false);
+  kvmSend(enc);
+  // 3) 远程桌面扩展命令：设置抽帧模式为自动（2），关闭压缩（0）
+  kvmSendExt(2, 2);
+  kvmSendExt(4, 0);
+  kvmShowOverlay(`<div class="spin"></div><div class="big">正在接收主机画面…</div><div class="muted">首次画面数据较大，请稍候</div>`);
+  // 4) 兜底：正常情况下收到远端扩展握手消息后会立即请求首帧；若 800ms 内未收到则直接请求，避免个别固件不回扩展消息时一直等待
+  setTimeout(function(){
+    if (kvm.ws && kvm.screenW && kvm.screenH && !kvm.fbReqSent) {
+      kvm.fbReqSent = true;
+      kvmRequestFrame(false);
+    }
+  }, 800);
+}
+
+function kvmHandleServerCutText(txt){
+  if (txt.indexOf('\0KvmExtCmd\0') !== 0) return;
+  const cmd = txt.charCodeAt(11);
+  const val = txt.length > 12 ? txt.charCodeAt(12) : undefined;
+  if (cmd === 4) kvmSendExt(3);
+  else if (cmd === 2) kvmSendExt(1);
+  if (cmd === 1 && txt.length >= 14 && !kvm.fbReqSent) {
+    kvm.extReady = true;
+    kvm.fbReqSent = true;
+    // 与 MeshCommander 一致：扩展握手完成后再请求首帧（稍作延迟更稳妥）
+    setTimeout(function(){
+      if (!kvm.ws || !kvm.screenW || !kvm.screenH) return;
+      kvmRequestFrame(false);
+    }, 150);
+  }
+}
+
+function kvmFinishFrame(){
+  kvm.curUpdate = null;
+  if (kvm.pendingResize) {
+    const sz = kvm.pendingResize; kvm.pendingResize = null;
+    kvmApplySize(sz.w, sz.h);
+    if (kvm.fbReqSent) kvmRequestFrame(false);
+    return;
+  }
+  if (kvm.stage === 'rfb' || kvm.stage === 'connecting') {
+    kvm.stage = 'live';
+    kvmSetState('已连接', 'g');
+    kvmHideOverlay();
+  }
+  kvm.frameCount++;
+  const now = performance.now();
+  if (!kvm.statsAt || now - kvm.statsAt > 800) {
+    kvm.statsAt = now;
+    const st = $('kvmStats');
+    if (st) st.textContent = '已接收 ' + kvm.frameCount + ' 帧';
+  }
+  if (kvm.fbReqSent) kvmRequestFrame(true);
+  kvmUpdateButtons();
+}
+
+function kvmPumpRfb(){
+  const rx = kvm.rx;
+  let guard = 0;
+  while (kvm.ws && guard++ < 100000) {
+    const avail = kvmAvail();
+    if (kvm.stageRfb === 'version') {
+      if (avail < 12) break;
+      const ver = String.fromCharCode.apply(null, rx.buf.subarray(rx.pos, rx.pos + 12));
+      rx.pos += 12;
+      if (!/^RFB \d{3}\.\d{3}\n$/.test(ver)) { kvmFail('远端远程桌面协议版本异常：' + ver.trim()); return; }
+      const reply = 'RFB 003.008\n';
+      const b = new Uint8Array(12); for (let i = 0; i < 12; i++) b[i] = reply.charCodeAt(i);
+      kvmSend(b);
+      kvm.stageRfb = 'sec_types';
+      continue;
+    }
+    if (kvm.stageRfb === 'sec_types') {
+      if (avail < 1) break;
+      const n = rx.buf[rx.pos];
+      if (avail < 1 + n) break;
+      const types = Array.from(rx.buf.subarray(rx.pos + 1, rx.pos + 1 + n));
+      rx.pos += 1 + n;
+      if (n === 0) { kvmFail('远端主机拒绝建立远程桌面会话（未提供安全类型）。'); return; }
+      if (!types.includes(1)) { kvmFail('远端主机要求的安全类型暂不支持（可用类型：' + types.join('、') + '）。'); return; }
+      kvmSend(new Uint8Array([1])); // 选择 None（重定向通道本身已由摘要认证保护）
+      kvm.stageRfb = 'sec_result';
+      continue;
+    }
+    if (kvm.stageRfb === 'sec_result') {
+      if (avail < 4) break;
+      const dv = new DataView(rx.buf.buffer, rx.buf.byteOffset + rx.pos, 4);
+      const secRes = dv.getUint32(0, false);
+      rx.pos += 4;
+      if (secRes !== 0) { kvmFail('远程桌面安全校验未通过。'); return; }
+      kvmSend(new Uint8Array([1])); // 共享会话标志
+      kvm.stageRfb = 'server_init';
+      continue;
+    }
+    if (kvm.stageRfb === 'server_init') {
+      if (avail < 24) break;
+      const dv = new DataView(rx.buf.buffer, rx.buf.byteOffset + rx.pos, 24);
+      const w = dv.getUint16(0, false), h = dv.getUint16(2, false);
+      const nlen = dv.getUint32(20, false);
+      if (avail < 24 + nlen) break;
+      rx.pos += 24 + nlen;
+      if (!w || !h) { kvmFail('远端主机返回了无效的画面尺寸。'); return; }
+      kvmOnServerInit(w, h);
+      continue;
+    }
+    // 正常画面阶段
+    if (!kvm.curUpdate) {
+      if (avail < 1) break;
+      const t = rx.buf[rx.pos];
+      if (t === 0) {
+        if (avail < 4) break;
+        const nrects = (rx.buf[rx.pos + 2] << 8) | rx.buf[rx.pos + 3];
+        rx.pos += 4;
+        if (nrects === 0) { kvmFinishFrame(); continue; }
+        kvm.curUpdate = { rectsLeft: nrects };
+        continue;
+      }
+      if (t === 2) { rx.pos += 1; continue; } // 响铃，忽略
+      if (t === 3) {
+        if (avail < 8) break;
+        const dv = new DataView(rx.buf.buffer, rx.buf.byteOffset + rx.pos, 8);
+        const len = dv.getUint32(4, false);
+        if (len > 1024 * 1024) { kvmFail('远端主机发送了异常长度的控制消息。'); return; }
+        if (avail < 8 + len) break;
+        let txt = '';
+        for (let i = 0; i < len; i++) txt += String.fromCharCode(rx.buf[rx.pos + 8 + i]);
+        rx.pos += 8 + len;
+        kvmHandleServerCutText(txt);
+        continue;
+      }
+      if (t === 1) {
+        if (avail < 6) break;
+        const cnt = (rx.buf[rx.pos + 4] << 8) | rx.buf[rx.pos + 5];
+        if (avail < 6 + cnt * 6) break;
+        rx.pos += 6 + cnt * 6;
+        continue;
+      }
+      kvmFail('收到未知的远程桌面消息类型（' + t + '）。');
+      return;
+    }
+    // 解析一帧中的矩形块
+    const up = kvm.curUpdate;
+    if (up.rectsLeft <= 0) { kvmFinishFrame(); continue; }
+    if (avail < 12) break;
+    const base = rx.buf.byteOffset + rx.pos;
+    const dv = new DataView(rx.buf.buffer, base, 12);
+    const x = dv.getUint16(0, false), y = dv.getUint16(2, false);
+    const w = dv.getUint16(4, false), h = dv.getUint16(6, false);
+    const encType = dv.getInt32(8, false);
+    if (encType === -223) {
+      rx.pos += 12; up.rectsLeft--;
+      kvm.pendingResize = { w: w, h: h };
+      continue;
+    }
+    if (encType !== 0) {
+      kvmFail('收到不支持的画面编码（编码号 ' + encType + '），无法显示。');
+      return;
+    }
+    const need = w * h; // RGB332：每像素 1 字节
+    if (avail < 12 + need) break;
+    const pixels = rx.buf.subarray(rx.pos + 12, rx.pos + 12 + need);
+    rx.pos += 12 + need;
+    up.rectsLeft--;
+    kvmDrawTile(x, y, w, h, pixels);
+    continue;
+  }
+  kvmRxCompact();
+}
+
+/* 远程桌面键鼠输入 */
+function kvmKeysym(ev){
+  const code = ev.code || '';
+  if (/^Key[A-Z]$/.test(code)) return code.charCodeAt(3) + 32;
+  if (/^Digit[0-9]$/.test(code)) return 48 + Number(code.slice(5));
+  if (/^Numpad[0-9]$/.test(code)) return 0xffb0 + Number(code.slice(6));
+  if (code in KVM_KEYSYM) return KVM_KEYSYM[code];
+  if (ev.key && ev.key.length === 1) { const c = ev.key.charCodeAt(0); if (c > 0 && c < 0x80) return c; }
+  return 0;
+}
+function kvmSendKey(down, keysym, force){
+  if (!force && (!kvm.ws || kvm.stage !== 'live')) return;
+  if (!kvm.ws && !force) return;
+  const b = new Uint8Array(8);
+  b[0] = 4; b[1] = down ? 1 : 0;
+  b[4] = (keysym >>> 24) & 255; b[5] = (keysym >>> 16) & 255; b[6] = (keysym >>> 8) & 255; b[7] = keysym & 255;
+  kvmSend(b);
+}
+function kvmSendCad(){
+  const seq = [[1,0xffe3],[1,0xffe9],[1,0xffff],[0,0xffff],[0,0xffe9],[0,0xffe3]];
+  seq.forEach(function(s, i){ setTimeout(function(){ if (kvm.ws && kvm.stage === 'live') kvmSendKey(!!s[0], s[1]); }, i * 50); });
+}
+function kvmCoords(ev, canvas){
+  const r = canvas.getBoundingClientRect();
+  if (!r.width || !r.height || !kvm.screenW || !kvm.screenH) return [0, 0];
+  let x = Math.round((ev.clientX - r.left) * kvm.screenW / r.width);
+  let y = Math.round((ev.clientY - r.top) * kvm.screenH / r.height);
+  x = Math.max(0, Math.min(kvm.screenW - 1, x));
+  y = Math.max(0, Math.min(kvm.screenH - 1, y));
+  return [x, y];
+}
+function kvmSendPointer(mask, x, y){
+  if (!kvm.ws || kvm.stage !== 'live') return;
+  const b = new Uint8Array(6);
+  const dv = new DataView(b.buffer);
+  b[0] = 5; b[1] = mask;
+  dv.setUint16(2, x, false); dv.setUint16(4, y, false);
+  kvmSend(b);
+}
+function kvmFlushPointer(){
+  kvm.rafPending = false;
+  const p = kvm.pointerPending;
+  if (!p) return;
+  kvm.pointerPending = null;
+  kvmSendPointer(p.mask, p.x, p.y);
+}
+function kvmQueuePointer(mask, x, y){
+  kvm.pointerPending = { mask: mask, x: x, y: y };
+  if (!kvm.rafPending) {
+    kvm.rafPending = true;
+    requestAnimationFrame(kvmFlushPointer);
+  }
+}
+function kvmMouseMaskFromButtons(buttons){
+  let m = 0;
+  if (buttons & 1) m |= 1;
+  if (buttons & 4) m |= 2;
+  if (buttons & 2) m |= 4;
+  return m;
+}
+
+function kvmBindCanvas(){
+  const canvas = $('kvmCanvas');
+  if (!canvas) return;
+  canvas.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  canvas.addEventListener('pointerdown', function(e){
+    if (kvm.stage !== 'live') return;
+    e.preventDefault();
+    try { canvas.focus({ preventScroll: true }); } catch(err) { canvas.focus(); }
+    try { canvas.setPointerCapture(e.pointerId); } catch(err) {}
+    kvm.pointerDown = true;
+    kvm.pointerMask = kvmMouseMaskFromButtons(e.buttons);
+    const c = kvmCoords(e, canvas);
+    kvm.pointerPending = null;
+    kvmSendPointer(kvm.pointerMask, c[0], c[1]);
+    kvmUpdateButtons();
+  });
+  canvas.addEventListener('pointermove', function(e){
+    if (kvm.stage !== 'live') return;
+    const c = kvmCoords(e, canvas);
+    if (kvm.pointerDown) {
+      kvm.pointerMask = kvmMouseMaskFromButtons(e.buttons);
+      kvmQueuePointer(kvm.pointerMask, c[0], c[1]);
+    } else {
+      kvmQueuePointer(kvm.pointerMask, c[0], c[1]);
+    }
+  });
+  function endPointer(e){
+    if (!kvm.pointerDown) return;
+    kvm.pointerDown = false;
+    kvm.pointerMask = 0;
+    try { canvas.releasePointerCapture(e.pointerId); } catch(err) {}
+    const c = kvmCoords(e, canvas);
+    kvm.pointerPending = null;
+    kvmSendPointer(0, c[0], c[1]);
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function(e){
+    if (kvm.stage !== 'live') return;
+    e.preventDefault();
+    const c = kvmCoords(e, canvas);
+    const dir = (e.deltaY < 0) ? 8 : 16; // 8=向上滚动，16=向下滚动
+    kvmSendPointer(kvm.pointerMask | dir, c[0], c[1]);
+    kvmSendPointer(kvm.pointerMask, c[0], c[1]);
+  }, { passive: false });
+  canvas.addEventListener('keydown', function(e){
+    if (kvm.stage !== 'live') return;
+    // 按 Alt+Esc 释放本地键盘捕获（仅用于释放捕获，不把该组合键发送给远端主机）
+    if (e.code === 'Escape' && e.altKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      try { canvas.blur(); } catch(err) {}
+      return;
+    }
+    const ks = kvmKeysym(e);
+    if (!ks) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (!kvm.pressed.has(ks)) { kvm.pressed.add(ks); kvmSendKey(true, ks); }
+  });
+  canvas.addEventListener('keyup', function(e){
+    if (kvm.stage !== 'live') return;
+    const ks = kvmKeysym(e);
+    if (!ks) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (kvm.pressed.has(ks)) { kvm.pressed.delete(ks); kvmSendKey(false, ks); }
+  });
+  canvas.addEventListener('focus', function(){ kvmUpdateButtons(); });
+  canvas.addEventListener('blur', function(){
+    for (const ks of kvm.pressed) { try { kvmSendKey(false, ks); } catch(err) {} }
+    kvm.pressed.clear();
+    kvm.pointerDown = false; kvm.pointerMask = 0;
+    kvmUpdateButtons();
+  });
+  }
+
+async function renderKvmConfig(){
+  const el = $('kvmCfgBody');
+  if (!el || el.dataset.loaded === '1') return;
+  el.dataset.loaded = '1';
+  const navAtStart = state.nav;
+  el.innerHTML = '<div class="empty">正在读取远程桌面配置…</div>';
+  const [kvmCfg, sap, rd, optin] = await Promise.all([
+    loadSafe(()=>wsmanGet(NS.ips+'IPS_KVMRedirectionSettingData')),
+    loadSafe(()=>wsmanGet(NS.cim+'CIM_KVMRedirectionSAP')),
+    loadSafe(()=>wsmanGet(NS.amt+'AMT_RedirectionService')),
+    loadSafe(()=>wsmanGet(NS.ips+'IPS_OptInService'))
+  ]);
+  const host = $('kvmCfgBody');
+  if (!host || state.nav !== navAtStart) return;
+  const portText = state.conn.tls ? '16995（加密）' : '16994（明文）';
+  host.innerHTML = `
+    <div class="row">
+      <div class="card"><h2>重定向服务</h2><div class="body">${rd.instance?kvTable(rd.instance):wrapError(rd.error||new Error('无数据'))}</div></div>
+      <div class="card"><h2>远程桌面访问入口</h2><div class="body">${sap.instance?kvTable(sap.instance):wrapError(sap.error||new Error('无数据'))}</div></div>
+    </div>
+    <div class="row">
+      <div class="card"><h2>远程桌面重定向设置</h2><div class="body">${kvmCfg.instance?kvTable(kvmCfg.instance):wrapError(kvmCfg.error||new Error('无数据'))}</div></div>
+      <div class="card"><h2>用户同意服务</h2><div class="body">${optin.instance?kvTable(optin.instance):wrapError(optin.error||new Error('无数据'))}</div></div>
+    </div>
+    <div class="note" style="margin-bottom:0">重定向连接端口：${portText}。认证方式：服务端先完成摘要认证，再建立远程桌面画面通道；同一主机同一时间只允许一个远程桌面会话。</div>`;
+}
+
+async function renderKvm(){
+  const navAtStart = state.nav;
+  const main = $('main');
+  const redirPort = state.conn.tls ? '16995（加密）' : '16994（明文）';
+  main.innerHTML = panelTitle('远程桌面', `${state.conn.host} · 重定向端口 ${redirPort}`) + `
+    <div class="body">
+      <div class="note">远程桌面直接显示主机实时画面（与 MeshCommander 的远程桌面同协议），支持键盘、鼠标、滚轮与全屏操作。进入本页会自动建立连接；同一主机同时只允许一个远程桌面会话，如已用 MeshCommander 连接请先断开。</div>
+      <div class="kvm-toolbar">
+        <span id="kvmState" class="badge gray">准备中</span>
+        <span id="kvmRes" class="muted">分辨率 —</span>
+        <span id="kvmStats" class="muted"></span>
+        <span class="sep"></span>
+        <button class="btn" id="kvmConnectBtn">启动远程桌面</button>
+        <button class="btn ghost" id="kvmDisconnectBtn" disabled>断开连接</button>
+        <button class="btn ghost" id="kvmCadBtn" disabled>发送 Ctrl+Alt+Del</button>
+        <button class="btn ghost" id="kvmFullBtn" disabled>全屏显示</button>
+        <span id="kvmKbHint" class="muted" style="font-size:12px"></span>
+      </div>
+      <div class="kvm-stage" id="kvmStage">
+        <canvas id="kvmCanvas" width="1280" height="720" tabindex="0" aria-label="远程桌面画面"></canvas>
+        <div class="kvm-overlay" id="kvmOverlay">
+          <div class="big">远程桌面尚未连接</div>
+          <div>点击上方“启动远程桌面”查看主机实时画面。</div>
+        </div>
+      </div>
+      <div class="kvm-hint">操作提示：单击画面后即可操作键盘和鼠标（画面外框变蓝表示键盘已捕获）；点击工具栏或按 <b>Alt+Esc</b> 可释放键盘（释放组合键不会发送给远端主机）。远程桌面控制的是主机当前屏幕，操作前请确认主机处于可维护状态。</div>
+      <details class="kvm-cfg" id="kvmCfg"><summary>查看远程桌面配置与状态（只读）</summary><div class="cfg-body" id="kvmCfgBody"><div class="empty">展开后加载配置…</div></div></details>
+    </div>`;
+
+  $('kvmConnectBtn').onclick = function(){ kvmStart(); };
+  $('kvmDisconnectBtn').onclick = function(){ kvmStop(false); };
+  $('kvmCadBtn').onclick = function(){ kvmSendCad(); };
+  $('kvmFullBtn').onclick = function(){
+    const stageEl = $('kvmStage');
+    if (!stageEl) return;
+    if (document.fullscreenElement) { document.exitFullscreen().catch(function(){}); return; }
+    if (stageEl.requestFullscreen) stageEl.requestFullscreen().catch(function(){ toast('浏览器未允许进入全屏', 'err'); });
+  };
+  $('kvmCfg').addEventListener('toggle', function(){
+    if (this.open) renderKvmConfig();
+  });
+  document.onfullscreenchange = function(){ setTimeout(kvmUpdateButtons, 50); };
+  kvmBindCanvas();
+  kvmUpdateButtons();
+  if (state.nav !== navAtStart) return;
+  // 进入页面自动启动远程桌面，体验与 iLO / iDRAC 控制台一致
+  setTimeout(function(){ if (state.nav === 'kvm' && state.connected) kvmStart(); }, 60);
+}
+
+async function renderSol(){
+  const navAtStart = state.nav;
+  const main = $('main');
+  main.innerHTML = panelTitle('串口重定向', '通过管理通道重定向主机串口') + `<div class="body">
+    <div class="note">串口重定向可把目标主机串口输出重定向到管理通道，常用于查看固件启动日志与文本控制台。此处通过管理协议读取串口重定向能力与重定向服务状态（配置为只读展示）。</div>
+    <div id="solBody"><div class="empty">正在读取串口重定向状态…</div></div>
+  </div>`;
+  const [rd, boot, gs] = await Promise.all([
+    loadSafe(()=>wsmanGet(NS.amt+'AMT_RedirectionService')),
+    loadSafe(()=>wsmanGet(NS.amt+'AMT_BootCapabilities')),
+    loadSafe(()=>wsmanGet(NS.amt+'AMT_GeneralSettings'))
+  ]);
+  const solOn = boot.instance?.SOL === 'true';
+  if (state.nav !== navAtStart) return;
+  $('solBody').innerHTML = `
+    <div class="note"><span class="badge ${solOn?'g':'gray'}">${solOn?'串口重定向能力已开启':'串口重定向能力未开启'}</span> 重定向端口监听：<b>${rd.instance?.ListenerEnabled === 'true' ? '已开启' : '未开启'}</b></div>
+    <div class="row">
+      <div class="card"><h2>重定向服务</h2><div class="body">${rd.instance?kvTable(rd.instance):wrapError(rd.error||new Error('无数据'))}</div></div>
+      <div class="card"><h2>启动与重定向能力（串口相关）</h2><div class="body">${boot.instance?kvTable({SOL:boot.instance.SOL,IDER:boot.instance.IDER,BIOSSetup:boot.instance.BIOSSetup,ForcePXEBoot:boot.instance.ForcePXEBoot,VerbosityScreenBlank:boot.instance.VerbosityScreenBlank,VerbosityQuiet:boot.instance.VerbosityQuiet,VerbosityVerbose:boot.instance.VerbosityVerbose}):wrapError(boot.error||new Error('无数据'))}</div></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>通用设置</h2><div class="body">${gs.instance?kvTable(gs.instance,['HostName','DomainName','NetworkInterfaceEnabled','WsmanOnlyMode']):wrapError(gs.error||new Error('无数据'))}</div></div>`;
+}
+
+async function renderIder(){
+  const navAtStart = state.nav;
+  const main = $('main');
+  main.innerHTML = panelTitle('光驱重定向', '把镜像挂载为主机的光驱或软驱') + `<div class="body">
+    <div class="note">光驱重定向允许把镜像文件映射为目标主机的光驱或软驱，用于远程安装系统与维护。此处通过管理协议读取光驱重定向能力与重定向服务状态（配置为只读展示）。</div>
+    <div id="iderBody"><div class="empty">正在读取光驱重定向状态…</div></div>
+  </div>`;
+  const [boot, rd] = await Promise.all([
+    loadSafe(()=>wsmanGet(NS.amt+'AMT_BootCapabilities')),
+    loadSafe(()=>wsmanGet(NS.amt+'AMT_RedirectionService'))
+  ]);
+  const iderOn = boot.instance?.IDER === 'true';
+  if (state.nav !== navAtStart) return;
+  $('iderBody').innerHTML = `
+    <div class="note"><span class="badge ${iderOn?'g':'gray'}">${iderOn?'光驱重定向能力已开启':'光驱重定向能力未开启'}</span> 重定向端口监听：<b>${rd.instance?.ListenerEnabled === 'true' ? '已开启' : '未开启'}</b></div>
+    <div class="row">
+      <div class="card"><h2>启动与重定向能力</h2><div class="body">${boot.instance?kvTable(boot.instance):wrapError(boot.error||new Error('无数据'))}</div></div>
+      <div class="card"><h2>重定向服务</h2><div class="body">${rd.instance?kvTable(rd.instance):wrapError(rd.error||new Error('无数据'))}</div></div>
+    </div>`;
+}
+
+async function renderEventLog(){
+  const main = $('main');
+  main.innerHTML = panelTitle('事件日志', '主机硬件与系统事件记录') + `<div class="body"><div class="empty">正在读取事件日志…</div></div>`;
+  const bodyEl = main.querySelector('.body');
+  const navAtStart = state.nav;
+  try {
+    const info = await loadSafe(()=>wsmanEnumerate(NS.amt+'AMT_MessageLog'));
+    const infoI = info.instances?.[0] || {};
+    const pos = await wsmanInvoke(NS.amt+'AMT_MessageLog','PositionToFirstRecord',{});
+    if (String(pos.instance?.ReturnValue) !== '0') throw new Error('定位日志首条记录失败（返回结果 ' + (pos.instance?.ReturnValue ?? '?') + '）');
+    let iter = pos.instance?.IterationIdentifier;
+    let rawRecords = [];
+    for (let page=0; page<10 && iter; page++) {
+      const g = await wsmanInvoke(NS.amt+'AMT_MessageLog','GetRecords',{IterationIdentifier: iter, MaxReadRecords: 390});
+      if (String(g.instance?.ReturnValue) !== '0') throw new Error('读取日志记录失败（返回结果 ' + (g.instance?.ReturnValue ?? '?') + '）');
+      rawRecords = rawRecords.concat(g.multi?.RecordArray || []);
+      if (String(g.instance?.NoMoreRecords) === 'true') break;
+      iter = g.instance?.IterationIdentifier || '';
+    }
+    const rows = rawRecords.map(decodeEventRecord).filter(Boolean).sort((a,b)=>b._ts - a._ts);
+    if (state.nav !== navAtStart) return;
+    const cnt = { all: rows.length, error: 0, warn: 0, info: 0 };
+    rows.forEach(function(r){ cnt[r._lv] = (cnt[r._lv] || 0) + 1; });
+    bodyEl.innerHTML = `
+      <div class="note">共 <b>${rows.length}</b> 条事件（日志当前记录数 ${esc(infoI.CurrentNumberOfRecords ?? '—')} / 上限 ${esc(infoI.MaxNumberOfRecords ?? '—')}），已按时间从新到旧排列，并将每条记录翻译为中文详细说明。点击事件下方的“查看技术详情”可展开传感器类型、事件偏移、事件数据等原始字段。严重级别说明：<span class="badge r">错误</span> 表示严重故障或安全告警，<span class="badge y">警告</span> 表示需要关注，<span class="badge gray">提示 / 信息</span> 表示正常进度或普通记录。</div>
+      <div class="ev-summary">
+        <button class="btn ghost ev-filter active" data-lv="all">全部事件（${cnt.all}）</button>
+        <button class="btn ghost ev-filter" data-lv="error">错误（${cnt.error}）</button>
+        <button class="btn ghost ev-filter" data-lv="warn">警告（${cnt.warn}）</button>
+        <button class="btn ghost ev-filter" data-lv="info">提示与信息（${cnt.info}）</button>
+      </div>
+      <div id="evList"></div>`;
+    const paint = function(lv){
+      const list = lv === 'all' ? rows : rows.filter(function(r){ return r._lv === lv; });
+      const box = $('evList');
+      if (box) box.innerHTML = renderEventItems(list);
+    };
+    bodyEl.querySelectorAll('.ev-filter').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        bodyEl.querySelectorAll('.ev-filter').forEach(function(b){ b.classList.toggle('active', b === btn); });
+        paint(btn.dataset.lv);
+      });
+    });
+    paint('all');
+  } catch(e) {
+    if (state.nav !== navAtStart) return;
+    bodyEl.innerHTML = wrapError(e);
+  }
+}
+
+async function renderAuditLog(){
+  const main = $('main');
+  main.innerHTML = panelTitle('审核日志', '管理操作与登录审计记录') + `<div class="body"><div class="empty">正在读取审核日志…</div></div>`;
+  const bodyEl = main.querySelector('.body');
+  const navAtStart = state.nav;
+  try {
+    const first = await wsmanInvoke(NS.amt+'AMT_AuditLog','ReadRecords',{StartIndex: 1});
+    const total = Number(first.instance?.TotalRecordCount || 0);
+    const pageSize = Number(first.instance?.RecordsReturned || 0) || 120;
+    const CAP = 300;
+    let rawRecords = [];
+    if (total <= CAP) {
+      rawRecords = rawRecords.concat(first.multi?.EventRecords || []);
+      let start = rawRecords.length + 1;
+      while (start <= total && rawRecords.length < total) {
+        const r = await wsmanInvoke(NS.amt+'AMT_AuditLog','ReadRecords',{StartIndex: start});
+        const got = r.multi?.EventRecords || [];
+        if (!got.length) break;
+        rawRecords = rawRecords.concat(got);
+        start += got.length;
+      }
+    } else {
+      let start = total - CAP + 1;
+      while (start <= total && rawRecords.length < CAP) {
+        const r = await wsmanInvoke(NS.amt+'AMT_AuditLog','ReadRecords',{StartIndex: start});
+        const got = r.multi?.EventRecords || [];
+        if (!got.length) break;
+        rawRecords = rawRecords.concat(got);
+        start += got.length;
+      }
+      rawRecords = rawRecords.slice(-CAP);
+    }
+    const rows = rawRecords.map(decodeAuditRecord).filter(Boolean).sort((a,b)=>b._ts - a._ts);
+    if (state.nav !== navAtStart) return;
+    bodyEl.innerHTML = `
+      <div class="note">设备审核日志共 <b>${total}</b> 条，此处显示最新 <b>${rows.length}</b> 条（每页 ${pageSize} 条，按时间倒序）。发起者类型分为：网页摘要认证、域认证、本地、远程桌面默认端口；应用编号与事件编号为主机固件定义的编号。</div>
+      ${gridTable(stripTs(rows), ['时间','应用编号','事件编号','发起者类型','发起者','网络位置类型','网络地址','扩展数据（十六进制）'])}`;
+  } catch(e) {
+    if (state.nav !== navAtStart) return;
+    bodyEl.innerHTML = wrapError(e);
+  }
+}
+
+async function renderNetwork(){
+  const main = $('main');
+  main.innerHTML = panelTitle('网络设置') + `<div class="body"><div class="empty">正在读取网络设置…</div></div>`;
+  const navAtStart = state.nav;
+  const [eth, v6, gs] = await Promise.all([
+    loadSafe(()=>wsmanEnumerate(NS.amt+'AMT_EthernetPortSettings')),
+    loadSafe(()=>wsmanEnumerate(NS.ips+'IPS_IPv6PortSettings')),
+    loadSafe(()=>wsmanGet(NS.amt+'AMT_GeneralSettings'))
+  ]);
+  if (state.nav !== navAtStart) return;
+  $('main').querySelector('.body').innerHTML = `
+    <div class="note">IPv4 地址与链路信息来自有线网卡设置，IPv6 地址来自 IPv6 地址设置，主机名与域名来自通用设置（均为只读展示）。</div>
+    <div class="card"><h2>网卡与 IPv4 地址</h2><div class="body">${eth.instances?.length?gridTable(eth.instances):wrapError(eth.error||new Error('无网卡记录'))}</div></div>
+    <div class="card"><h2>IPv6 地址</h2><div class="body">${v6.instances?.length?gridTable(v6.instances):wrapError(v6.error||new Error('无 IPv6 记录'))}</div></div>
+    <div class="card"><h2>主机名与域名常规设置</h2><div class="body">${gs.instance?kvTable(gs.instance,['HostName','DomainName','HostOSFQDN','SharedFQDN','NetworkInterfaceEnabled','AMTNetworkEnabled','PingResponseEnabled','RmcpPingResponseEnabled','WsmanOnlyMode','PreferredAddressFamily','DigestRealm']):wrapError(gs.error||new Error('无常规设置'))}</div></div>`;
+}
+
+async function renderHardware(){
+  const main = $('main');
+  main.innerHTML = panelTitle('硬件信息') + `<div class="body"><div class="empty">正在读取硬件信息…</div></div>`;
+  const navAtStart = state.nav;
+  const [cs, sw, setup, cpu, mem, pkg] = await Promise.all([
+    loadSafe(()=>wsmanGet(NS.cim+'CIM_ComputerSystem',[{name:'Name',value:'ManagedSystem'}])),
+    loadSafe(()=>wsmanEnumerate(NS.cim+'CIM_SoftwareIdentity')),
+    loadSafe(()=>wsmanGet(NS.amt+'AMT_SetupAndConfigurationService')),
+    loadSafe(()=>wsmanEnumerate(NS.cim+'CIM_Processor')),
+    loadSafe(()=>wsmanEnumerate(NS.cim+'CIM_PhysicalMemory')),
+    loadSafe(()=>wsmanEnumerate(NS.cim+'CIM_PhysicalPackage'))
+  ]);
+  if (state.nav !== navAtStart) return;
+  $('main').querySelector('.body').innerHTML = `
+    <div class="row">
+      <div class="card"><h2>计算机系统</h2><div class="body">${cs.instance?kvTable(cs.instance):wrapError(cs.error||new Error('无数据'))}</div></div>
+      <div class="card"><h2>固件版本与配置服务</h2><div class="body">${sw.instances?.length?gridTable(sw.instances):wrapError(sw.error||new Error('无固件记录'))}${setup.instance?kvTable(setup.instance,['ProvisioningMode','ProvisioningState','ZeroTouchConfigurationEnabled','EnabledState','PasswordModel']):''}</div></div>
+    </div>
+    <div class="card"><h2>处理器</h2><div class="body">${cpu.instances?.length?gridTable(cpu.instances):wrapError(cpu.error||new Error('无处理器记录'))}</div></div>
+    <div class="card"><h2>物理内存</h2><div class="body">${mem.instances?.length?gridTable(mem.instances):wrapError(mem.error||new Error('无内存记录'))}</div></div>
+    <div class="card"><h2>主板与物理部件</h2><div class="body">${pkg.instances?.length?gridTable(pkg.instances):wrapError(pkg.error||new Error('无部件记录'))}</div></div>`;
+}
+
+async function renderWake(){
+  const main = $('main');
+  main.innerHTML = panelTitle('唤醒闹钟') + `<div class="body"><div class="empty">正在读取唤醒闹钟…</div></div>`;
+  const navAtStart = state.nav;
+  const [svc, occ] = await Promise.all([
+    loadSafe(()=>wsmanGet(NS.amt+'AMT_AlarmClockService')),
+    loadSafe(()=>wsmanEnumerate(NS.ips+'IPS_AlarmClockOccurrence'))
+  ]);
+  if (state.nav !== navAtStart) return;
+  $('main').querySelector('.body').innerHTML = `
+    <div class="note">唤醒闹钟用于在指定时间自动唤醒主机并执行预设操作（如开机或进入固件设置）。当前已设置的闹钟数量：<b>${occ.instances?.length ?? 0}</b> 条。</div>
+    <div class="card"><h2>已设置的唤醒闹钟</h2><div class="body">${occ.instances?.length?gridTable(occ.instances):(occ.error?wrapError(occ.error):'<div class="empty">当前未设置唤醒闹钟</div>')}</div></div>
+    <div class="card"><h2>唤醒闹钟服务</h2><div class="body">${svc.instance?kvTable(svc.instance):wrapError(svc.error||new Error('无数据'))}</div></div>`;
+}
+
+async function renderUsers(){
+  const main = $('main');
+  main.innerHTML = panelTitle('用户账户', '管理台的登录账户与权限') + `<div class="body"><div class="empty">正在读取用户账户…</div></div>`;
+  const bodyEl = main.querySelector('.body');
+  const navAtStart = state.nav;
+  try {
+    const acl = await wsmanInvoke(NS.amt+'AMT_AuthorizationService','EnumerateUserAclEntries',{StartIndex: 1});
+    const handles = acl.multi?.Handles || [];
+    const rows = [];
+    for (const h of handles) {
+      const r = await wsmanInvoke(NS.amt+'AMT_AuthorizationService','GetUserAclEntryEx',{Handle: h});
+      rows.push({ 'Handle': h, 'DigestUsername': r.instance?.DigestUsername || '—', 'AccessPermission': r.instance?.AccessPermission ?? '—', 'Realms': (r.multi?.Realms || []).join('、') || '—', 'ReturnValue': r.instance?.ReturnValue ?? '—' });
+    }
+    if (state.nav !== navAtStart) return;
+    bodyEl.innerHTML = `<div class="note">主机账户与访问控制条目一一对应：共 <b>${esc(acl.instance?.TotalCount ?? rows.length)}</b> 个账户；句柄为访问控制条目的编号，权限域为权限组合（例如：平台管理、存储管理、远程控制等）。</div>` + gridTable(rows, ['Handle','DigestUsername','AccessPermission','Realms','ReturnValue']);
+  } catch(e) { if (state.nav !== navAtStart) return; bodyEl.innerHTML = wrapError(e); }
+}
+
+async function renderSecurity(){
+  const main = $('main');
+  main.innerHTML = panelTitle('安全设置') + `<div class="body"><div class="empty">正在读取安全设置…</div></div>`;
+  const navAtStart = state.nav;
+  const [gs, rd, kvmCfg, sap, optin] = await Promise.all([
+    loadSafe(()=>wsmanGet(NS.amt+'AMT_GeneralSettings')),
+    loadSafe(()=>wsmanGet(NS.amt+'AMT_RedirectionService')),
+    loadSafe(()=>wsmanGet(NS.ips+'IPS_KVMRedirectionSettingData')),
+    loadSafe(()=>wsmanGet(NS.cim+'CIM_KVMRedirectionSAP')),
+    loadSafe(()=>wsmanGet(NS.ips+'IPS_OptInService'))
+  ]);
+  if (state.nav !== navAtStart) return;
+  $('main').querySelector('.body').innerHTML = `
+    <div class="note warn">安全提示：较新的管理固件已关闭明文端口 16992 与 16994，仅允许加密端口 16993 与 16995，认证方式为摘要认证。生产环境建议保持加密连接、使用强管理密码，并限制管理网络访问范围（以下配置为只读展示）。</div>
+    <div class="card"><h2>通用安全设置</h2><div class="body">${gs.instance?kvTable(gs.instance,['NetworkInterfaceEnabled','AMTNetworkEnabled','PingResponseEnabled','RmcpPingResponseEnabled','WsmanOnlyMode','DigestRealm','ThunderboltDockEnabled','PrivacyLevel','PresenceNotificationInterval']):wrapError(gs.error||new Error('无数据'))}</div></div>
+    <div class="row">
+      <div class="card"><h2>重定向服务</h2><div class="body">${rd.instance?kvTable(rd.instance):wrapError(rd.error||new Error('无数据'))}</div></div>
+      <div class="card"><h2>用户同意服务</h2><div class="body">${optin.instance?kvTable(optin.instance):wrapError(optin.error||new Error('无数据'))}</div></div>
+    </div>
+    <div class="row">
+      <div class="card"><h2>远程桌面访问控制</h2><div class="body">${sap.instance?kvTable(sap.instance):wrapError(sap.error||new Error('无数据'))}</div></div>
+      <div class="card"><h2>远程桌面设置</h2><div class="body">${kvmCfg.instance?kvTable(kvmCfg.instance):wrapError(kvmCfg.error||new Error('无数据'))}</div></div>
+    </div>`;
+}
+
+/* 协议调试（原始报文收发） */
+const COMMON_CLASSES = [
+  ['CIM_ComputerSystem', NS.cim+'CIM_ComputerSystem'],
+  ['CIM_PowerManagementService', NS.cim+'CIM_PowerManagementService'],
+  ['CIM_KVMRedirectionSAP', NS.cim+'CIM_KVMRedirectionSAP'],
+  ['CIM_SoftwareIdentity', NS.cim+'CIM_SoftwareIdentity'],
+  ['CIM_Processor', NS.cim+'CIM_Processor'],
+  ['CIM_PhysicalMemory', NS.cim+'CIM_PhysicalMemory'],
+  ['CIM_PhysicalPackage', NS.cim+'CIM_PhysicalPackage'],
+  ['AMT_GeneralSettings', NS.amt+'AMT_GeneralSettings'],
+  ['AMT_SetupAndConfigurationService', NS.amt+'AMT_SetupAndConfigurationService'],
+  ['AMT_RedirectionService', NS.amt+'AMT_RedirectionService'],
+  ['AMT_BootCapabilities', NS.amt+'AMT_BootCapabilities'],
+  ['AMT_EthernetPortSettings', NS.amt+'AMT_EthernetPortSettings'],
+  ['AMT_MessageLog', NS.amt+'AMT_MessageLog'],
+  ['AMT_AuditLog', NS.amt+'AMT_AuditLog'],
+  ['AMT_AuthorizationService', NS.amt+'AMT_AuthorizationService'],
+  ['AMT_AlarmClockService', NS.amt+'AMT_AlarmClockService'],
+  ['IPS_KVMRedirectionSettingData', NS.ips+'IPS_KVMRedirectionSettingData'],
+  ['IPS_OptInService', NS.ips+'IPS_OptInService'],
+  ['IPS_IPv6PortSettings', NS.ips+'IPS_IPv6PortSettings'],
+  ['IPS_AlarmClockOccurrence', NS.ips+'IPS_AlarmClockOccurrence']
+];
+
+function renderWsmanBrowser(){
+  const main = $('main');
+  main.innerHTML = panelTitle('协议调试', '直接收发原始管理协议报文（等价于 MeshCommander 的管理协议浏览器）') + `
+  <div class="body">
+    <div class="note">本页用于直接构造与查看原始管理协议报文；为便于对照协议标准，原始报文中的英文标识按原样保留，其余界面均已中文化。</div>
+    <div class="toolbar">
+      <label>常用资源类：</label>
+      <select id="wbClass" class="txt" style="width:220px">${COMMON_CLASSES.map(c=>`<option value="${esc(c[1])}">${esc(CLASS_ZH[c[0]] || c[0])}</option>`).join('')}</select>
+      <label>操作类型：</label>
+      <select id="wbOp" class="txt" style="width:150px">
+        <option value="Get">读取单个实例</option>
+        <option value="Enumerate">枚举全部实例</option>
+        <option value="Invoke">调用方法</option>
+      </select>
+      <input id="wbMethod" class="txt" placeholder="方法名（调用方法时填写）" style="width:220px">
+      <button class="btn" id="wbSend">发送请求</button>
+    </div>
+    <div class="two">
+      <div>
+        <label class="muted">资源地址</label>
+        <input id="wbUri" class="txt" style="margin:4px 0 10px">
+        <label class="muted">选择器集合（每行一条“名称=值”，可留空）</label>
+        <textarea id="wbSelector" class="txt" style="margin:4px 0 10px" placeholder="Name=ManagedSystem"></textarea>
+        <label class="muted">自定义请求体（可留空，将使用默认方法体）</label>
+        <textarea id="wbBody" class="txt" placeholder="留空即可"></textarea>
+      </div>
+      <div>
+        <label class="muted">请求报文</label>
+        <pre class="xml" id="wbReq" style="min-height:120px">（发送后显示）</pre>
+        <label class="muted" style="display:block;margin-top:10px">响应原始报文</label>
+        <pre class="xml" id="wbResp" style="min-height:160px">（收到后显示）</pre>
+      </div>
+    </div>
+    <div id="wbParsed" style="margin-top:12px"></div>
+  </div>`;
+
+  $('wbUri').value = COMMON_CLASSES[0][1];
+  $('wbClass').onchange = ()=>{ $('wbUri').value = $('wbClass').value; };
+
+  $('wbSend').onclick = async ()=>{
+    const uri = $('wbUri').value.trim();
+    const op = $('wbOp').value;
+    const method = $('wbMethod').value.trim();
+    const sel = $('wbSelector').value.split(/\r?\n/).filter(Boolean).map(line=>{
+      const i = line.indexOf('='); return i<0?null:{name:line.slice(0,i).trim(), value:line.slice(i+1).trim()};
+    }).filter(Boolean);
+    let bodyXml = $('wbBody').value.trim();
+    let envelope;
+    try {
+      if (op === 'Get') {
+        envelope = buildEnvelope({action: NS.transfer+'/Get', resourceUri: uri, selectorSet: sel, bodyXml});
+      } else if (op === 'Enumerate') {
+        envelope = buildEnvelope({action: NS.enumbinding+'/Enumerate', resourceUri: uri, selectorSet: sel, bodyXml: bodyXml || `<n:Enumerate xmlns:n="${NS.enumbinding}"/>`});
+      } else {
+        if (!method) throw new Error('调用方法时需要填写方法名');
+        const ns = uri;
+        const body = bodyXml || `<n:${method}_INPUT xmlns:n="${ns}"/>`;
+        envelope = buildEnvelope({action: uri+'/'+method, resourceUri: uri, selectorSet: sel, bodyXml: body});
+      }
+      $('wbReq').textContent = envelope;
+      const res = await callWsman(envelope);
+      $('wbResp').textContent = res.body;
+      const doc = parseXml(res.body);
+      const fault = soapFault(doc);
+      const insts = collectInstances(doc);
+      if (fault) {
+        $('wbParsed').innerHTML = `<div class="note warn">远端返回错误：${esc(fault.text||fault.reason)}</div>`;
+      } else if (insts.length) {
+        $('wbParsed').innerHTML = gridTable(insts);
+      } else {
+        const mo = parseMethodOutput(doc);
+        $('wbParsed').innerHTML = Object.keys(mo.props).length ? kvTable(mo.props) : '<div class="empty">（无解析结果，请查看右侧原始报文）</div>';
+      }
+    } catch(e){
+      $('wbResp').textContent = '错误：' + e.message;
+      $('wbParsed').innerHTML = wrapError(e);
+    }
+  };
+}
+
+/* ============================================================
+ * 会话 / 导航 / 启动
+ * ============================================================ */
+const RENDERERS = {
+  status: renderStatus, power: renderPower, kvm: renderKvm, sol: renderSol, ider: renderIder,
+  event: renderEventLog, audit: renderAuditLog, network: renderNetwork, hardware: renderHardware,
+  wake: renderWake, users: renderUsers, security: renderSecurity, browser: renderWsmanBrowser
+};
+
+function updateSessionBar(){
+  const c = state.conn || {};
+  $('sbHost').textContent = c.host || '—';
+  $('sbPort').textContent = c.port ? String(c.port) : '—';
+  $('sbMode').textContent = c.tls ? '加密连接（TLS）' : '明文连接';
+  $('sbUser').textContent = c.user || '—';
+  const pill = $('connState');
+  pill.textContent = '已登录 · ' + (c.host || '');
+  pill.className = 'pill on';
+}
+
+async function render(){
+  if (!state.connected) {
+    $('main').innerHTML = `<div class="card"><div class="body"><div class="empty">正在验证登录状态…</div></div></div>`;
+    return;
+  }
+  if (state.nav !== 'kvm') kvmStop(true);
+  const fn = RENDERERS[state.nav] || renderStatus;
+  await fn();
+}
+
+document.querySelectorAll('#nav a').forEach(a=>{
+  a.onclick = ()=>{
+    if (state.nav === 'kvm' && a.dataset.nav !== 'kvm') kvmStop(true);
+    document.querySelectorAll('#nav a').forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
+    state.nav = a.dataset.nav;
+    render();
+  };
+});
+
+$('btnLogout').onclick = async function(){
+  if (kvm.ws) kvmCloseSocket();
+  try { await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }); } catch(e) {}
+  window.location.replace('/');
+};
+
+window.addEventListener('beforeunload', function(){ if (kvm.ws) kvmCloseSocket(); });
+
+(async function boot(){
+  try {
+    const r = await fetch('/api/session', { credentials: 'same-origin' });
+    const d = await r.json().catch(function(){ return {}; });
+    if (r.ok && d && d.authenticated && d.conn) {
+      state.conn = d.conn;
+      state.connected = true;
+      updateSessionBar();
+      render();
+    } else {
+      window.location.replace('/');
+    }
+  } catch(e) {
+    window.location.replace('/');
+  }
+})();
+</script>
+</body>
+</html>

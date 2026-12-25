@@ -1,0 +1,25 @@
+services:
+  vpro-web-panel:
+    build: .
+    image: vpro-web-panel:2.0
+    container_name: vpro-web-panel
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - HOST=0.0.0.0
+      - DATA_DIR=/app/data
+      - WSMAN_TIMEOUT=15000
+      - TZ=Asia/Shanghai
+      # 可选：自定义会话密钥（不设置时自动生成并保存到数据卷 /app/data/secret.key）
+      # - SESSION_SECRET=请替换为至少32位随机字符串
+    volumes:
+      # 持久化密钥文件，容器重建后“记住密码”仍然有效
+      - vpro-data:/app/data
+    # 面板后端需要访问局域网内 AMT 主机的 16993（管理）与 16995（远程桌面）端口；
+    # bridge 网络默认即可出站访问局域网，无需 host 模式。
+    # 若 AMT 主机与 NAS 不在同一网段，请确认 NAS 路由可达。
+
+volumes:
+  vpro-data:

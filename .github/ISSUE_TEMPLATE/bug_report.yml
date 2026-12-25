@@ -1,0 +1,113 @@
+name: Bug 报告
+description: 报告面板功能、协议或界面问题
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先搜索是否已有相同 Issue。
+        **请勿在本表单、截图或日志中粘贴任何真实密码、Cookie、`secret.key`、私钥或未脱敏的公网地址。**
+        安全漏洞请不要公开提交，改用 [私密漏洞报告](https://github.com/bobo-zzz614/vpro-web-panel/security/advisories/new)。
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已搜索现有 Issue，未找到相同问题
+          required: true
+        - label: 我已确认内容中不包含真实密码、密钥、Cookie 或敏感地址
+          required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 面板版本
+      description: 例如 2.0.0，或提交号 / 镜像标签
+      placeholder: 2.0.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: deploy
+    attributes:
+      label: 部署方式
+      options:
+        - Docker Compose
+        - Docker（直接 docker run）
+        - Node.js 直接运行
+        - 其他（请在问题描述中说明）
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: 运行环境
+      description: 操作系统、Node.js 版本、浏览器及版本、是否经过反向代理
+      placeholder: 例如：飞牛 NAS / Docker / Chrome 131 / Nginx 反向代理
+    validations:
+      required: true
+
+  - type: input
+    id: amt
+    attributes:
+      label: 受管主机信息
+      description: 主机型号 / 主板、AMT 固件版本、使用的端口（16993 / 16995 等）
+      placeholder: 例如：AMT 16.1.30.2255，TLS 16993 / 16995
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: 涉及的功能模块
+      options:
+        - 登录 / 会话 / 记住密码
+        - 远程桌面（KVM）
+        - 事件日志 / 审核日志
+        - 系统状态 / 硬件信息 / 网络设置
+        - 电源操作
+        - 串口重定向 / 光驱重定向
+        - 局域网扫描
+        - Docker 构建 / 部署
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述
+      description: 发生了什么？是否每次都复现？
+      placeholder: 请描述你看到的现象以及出现的频率
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 ...
+        2. 点击 ...
+        3. 看到 ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+      placeholder: 你认为正确的结果是什么？
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志、截图或补充信息
+      description: 请先脱敏（隐藏密码、Cookie、主机地址、序列号等）
+      render: shell
+    validations:
+      required: false

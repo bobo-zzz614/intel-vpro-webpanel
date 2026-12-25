@@ -1,0 +1,37 @@
+{
+  "name": "vpro-web-panel",
+  "version": "2.0.0",
+  "description": "Web 版 Intel vPro / AMT 管理面板：全中文界面、两页式 TLS + 摘要认证登录（支持记住密码）、真实远程桌面（KVM）与键鼠控制，协议与 MeshCommander 客户端一致",
+  "main": "server.js",
+  "type": "commonjs",
+  "private": false,
+  "license": "MIT",
+  "author": "bobo-zzz614",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bobo-zzz614/vpro-web-panel.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bobo-zzz614/vpro-web-panel/issues"
+  },
+  "homepage": "https://github.com/bobo-zzz614/vpro-web-panel#readme",
+  "keywords": [
+    "intel",
+    "vpro",
+    "amt",
+    "kvm",
+    "meshcommander",
+    "remote-management",
+    "docker",
+    "kvm-over-ip"
+  ],
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "check": "node --check server.js && node --check kvm.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 私密报告安全漏洞
+    url: https://github.com/bobo-zzz614/vpro-web-panel/security/advisories/new
+    about: 请勿在公开 Issue 中披露漏洞细节、真实凭证或未脱敏的主机信息。
+  - name: 阅读部署与常见问题
+    url: https://github.com/bobo-zzz614/vpro-web-panel#常见问题
+    about: 登录、KVM、Docker 部署等常见问题可先查阅 README。

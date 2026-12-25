@@ -1,0 +1,19 @@
+version: 2
+updates:
+  # 保持 GitHub Actions 工作流依赖更新
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - github-actions
+
+  # 保持 Dockerfile 基础镜像更新
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - docker
