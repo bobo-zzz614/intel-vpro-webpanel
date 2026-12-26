@@ -104,6 +104,45 @@
   .ev-more summary{cursor:pointer;color:var(--intel-blue2);font-size:12px;user-select:none}
   .ev-raw{margin-top:6px;padding:8px 10px;background:#f7f9fc;border:1px solid var(--line);border-radius:4px;font-size:12px;color:#44566b;line-height:1.9;word-break:break-all}
   .ev-raw b{color:#1d2a38;font-weight:600}
+  /* 面板登录用户 / 表单 / 弹窗 */
+  .hdr-user{font-size:12px;opacity:.9;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.12);white-space:nowrap}
+  .frm-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+  .frm-grid .full{grid-column:1 / -1}
+  @media (max-width:760px){ .frm-grid{grid-template-columns:1fr} }
+  .frm-row label{display:block;font-size:12.5px;color:#3c4c60;margin-bottom:5px;font-weight:600}
+  .frm-row label.frm-chk{display:flex;align-items:center;gap:7px;font-weight:400;cursor:pointer;margin:0;line-height:1.6}
+  .frm-chk input{accent-color:var(--intel-blue2);width:15px;height:15px;cursor:pointer;flex-shrink:0}
+  .frm-inp{width:100%;height:36px;border:1px solid var(--line);border-radius:4px;padding:0 9px;font-size:13px;color:var(--text);background:#fbfcfe;font-family:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+  .frm-inp:focus{border-color:var(--intel-blue2);box-shadow:0 0 0 3px rgba(43,87,151,.12);background:#fff}
+  .frm-inp:disabled{background:#eef1f5;color:var(--muted)}
+  .frm-inp.mono{font-family:var(--mono);font-size:12.5px}
+  .frm-inline{display:flex;align-items:center;gap:8px}
+  .frm-inline label{font-size:12.5px;color:#3c4c60;white-space:nowrap;font-weight:600}
+  .frm-msg{display:none;padding:9px 12px;border-radius:5px;font-size:12.5px;line-height:1.65}
+  .frm-msg.show{display:block}
+  .frm-msg.err{background:#fdeeee;color:#a92c2c;border:1px solid #f3caca}
+  .frm-msg.ok{background:#eaf7ef;color:#1f7a46;border:1px solid #c5e8d2}
+  .frm-msg.info{background:#eef5fe;color:#235289;border:1px solid #cfe0f5}
+  .frm-msg.show{margin-bottom:10px}
+  .pass-wrap2{position:relative}
+  .pass-wrap2 .frm-inp{padding-right:54px}
+  .pass-wrap2 .pass-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--intel-blue2);font-size:12px;cursor:pointer;padding:4px 7px;border-radius:4px;font-family:inherit}
+  .pass-wrap2 .pass-toggle:hover{background:#eaf2fc}
+  .modal-mask{position:fixed;inset:0;background:rgba(10,20,35,.55);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal{background:#fff;border-radius:8px;width:100%;max-width:520px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+  .modal-hd{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--line);background:#f7f9fc}
+  .modal-hd h3{font-size:14.5px;color:var(--intel-blue);margin:0}
+  .modal-close{border:none;background:transparent;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;padding:0 4px}
+  .modal-close:hover{color:var(--err)}
+  .modal-bd{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+  .modal-ft{padding:11px 16px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;background:#fafbfc}
+  .h-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .h-actions .btn{padding:4px 9px;font-size:12px}
+  .logs-scroll{max-height:480px;overflow:auto;border:1px solid var(--line);border-radius:4px}
+  .logs-scroll table.grid{border:none}
+  .logs-scroll table.grid th{position:sticky;top:0;z-index:1}
+  .ua-cell{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:11.5px}
+  .status-dot.off{background:var(--warn) !important}
 </style>
 </head>
 <body>
@@ -111,26 +150,32 @@
 <header>
   <div class="logo">英特尔博锐网页管理台 <span>远程带外管理 · 与 MeshCommander 客户端同协议</span></div>
   <div class="conn-state">
+    <span class="hdr-user" id="hdrUser">面板账户</span>
     <span id="connState" class="pill off">正在加载…</span>
+    <button class="hdr-btn" id="btnChangePwd">修改密码</button>
     <button class="hdr-btn" id="btnLogout">退出登录</button>
   </div>
 </header>
 
 <div class="session-bar" id="sessionBar">
   <span class="status-dot" id="sessionDot" style="width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block"></span>
+  <span>面板账户：<b id="sbPanelUser">—</b> <span class="muted" id="sbPanelRole"></span></span>
+  <span class="divider"></span>
   <span>当前主机：<b id="sbHost">—</b></span>
   <span class="divider"></span>
   <span>管理端口：<b id="sbPort">—</b></span>
   <span class="divider"></span>
   <span>连接方式：<b id="sbMode">—</b></span>
   <span class="divider"></span>
-  <span>登录用户：<b id="sbUser">—</b></span>
-  <span class="muted">· 已通过摘要认证建立安全管理会话</span>
+  <span>博锐用户：<b id="sbUser">—</b></span>
+  <span class="muted" id="sbNote">· 正在检查会话…</span>
   <span class="toast" id="topToast"></span>
 </div>
 
 <div class="layout">
   <nav id="nav">
+    <div class="group">博锐主机</div>
+    <a data-nav="connect">连接主机</a>
     <div class="group">管理与电源</div>
     <a data-nav="status" class="active">系统状态</a>
     <a data-nav="power">电源操作</a>
@@ -148,6 +193,8 @@
     <a data-nav="security">安全设置</a>
     <div class="group">高级工具</div>
     <a data-nav="browser">协议调试</a>
+    <div class="group">面板管理</div>
+    <a data-nav="loginmanage" id="navLoginManage" style="display:none">登录管理</a>
   </nav>
 
   <main id="main"></main>
@@ -182,12 +229,35 @@ const $ = (id) => document.getElementById(id);
  * ============================================================ */
 const CLASS_ZH = {
   CIM_ComputerSystem: '计算机系统',
+  CIM_AssociatedPowerManagementService: '电源状态关联',
   CIM_PowerManagementService: '电源管理服务',
+  CIM_PowerManagementCapabilities: '电源管理能力',
+  IPS_PowerManagementCapabilities: '操作系统电源管理能力',
   CIM_KVMRedirectionSAP: '远程桌面访问入口',
   CIM_SoftwareIdentity: '固件与软件版本',
   CIM_Processor: '处理器',
+  CIM_Chip: '芯片',
   CIM_PhysicalMemory: '物理内存',
+  CIM_StorageExtent: '存储区域（系统内存）',
+  CIM_Memory: '系统内存',
   CIM_PhysicalPackage: '主板与物理部件',
+  CIM_Chassis: '机箱',
+  CIM_Card: '主板 / 板卡',
+  CIM_MediaAccessDevice: '存储设备',
+  CIM_Controller: '控制器（PCIe 设备）',
+  CIM_PCIController: 'PCIe 控制器',
+  AMT_PCIDevice: 'PCI / PCIe 设备',
+  CIM_PowerSupply: '电源',
+  CIM_Fan: '风扇',
+  CIM_BIOSElement: '主板固件（BIOS）',
+  CIM_BIOSFeature: '主板固件特性',
+  CIM_SystemBIOS: '系统固件关联',
+  CIM_EthernetPort: '管理网卡',
+  CIM_NetworkPort: '网络端口',
+  CIM_VideoController: '显示控制器',
+  CIM_Display: '显示设备',
+  CIM_LogicalDisk: '逻辑磁盘',
+  CIM_DiskDrive: '磁盘驱动器',
   AMT_GeneralSettings: '通用设置',
   AMT_SetupAndConfigurationService: '配置服务',
   AMT_RedirectionService: '重定向服务',
@@ -277,31 +347,59 @@ const FIELD_ZH = {
   Handle: '句柄', DigestUsername: '用户名', AccessPermission: '访问权限', Realms: '权限域', ReturnValue: '返回结果',
   TotalCount: '账户总数', Handles: '句柄列表',
   // 事件解码字段
-  '_ts': '时间戳'
+  '_ts': '时间戳',
+  // 电源状态与电源能力
+  PowerState: '当前电源状态', AvailableRequestedPowerStates: '当前可用的电源操作',
+  ServiceProvided: '提供的电源服务', UserOfService: '服务对象',
+  PowerChangeCapabilities: '电源切换能力', PowerStatesSupported: '支持的电源状态',
+  RequestedPowerStatesSupported: '支持的请求电源状态', OtherPowerChangeCapabilities: '其他电源能力',
+  OSPowerSavingStateChangeSupported: '支持切换系统省电状态', OSPowerSavingStateSupported: '支持系统省电状态',
+  // 主板、机箱、部件
+  PlatformGUID: '平台 GUID', Antecedent: '前置部件', Dependent: '依赖对象',
+  GroupComponent: '所属系统', PartComponent: '部件引用',
+  // 存储设备
+  MaxMediaSize: '介质容量', Security: '安全属性', BlockSize: '块大小', NumberOfBlocks: '块数量',
+  ConsumableBlocks: '可用块数量', Access: '访问方式', Volatile: '是否易失性存储',
+  // PCIe 设备
+  ClassCode: '设备大类', Subclass: '设备子类', ProgIf: '编程接口', VendorID: '厂商编号',
+  SubsystemVendorID: '子系统厂商编号', SubsystemID: '子系统设备编号', RevisionID: '修订版本',
+  DeviceLocation: 'PCI 位置', ProtocolSupported: '支持协议',
+  // 固件（BIOS）
+  ReleaseDate: '发布日期', PrimaryBIOS: '是否主固件', SoftwareElementID: '固件标识',
+  SoftwareElementState: '固件状态', TargetOperatingSystem: '目标操作系统',
+  // 电源与散热
+  ActiveCooling: '主动散热', DesiredSpeed: '目标转速', VariableSpeed: '支持调速', TotalOutputPower: '输出功率',
+  // 管理网卡
+  Description: '描述', LinkTechnology: '链路技术', MaxSpeed: '最大速率', NetworkAddresses: '物理地址', PortType: '端口类型',
+  // 审核日志
+  AuditState: '审核状态', TimeOfLastRecord: '最近记录时间', PercentageFree: '剩余空间百分比',
+  StoragePolicy: '存储策略', MaxAllowedAuditors: '最大审核者数量'
 };
 
 const VALUE_MAP = {
   EnabledState: {0:'未知',1:'其它',2:'已启用',3:'已禁用',4:'正在关机',5:'不适用',6:'已启用（就绪）',7:'未激活',8:'激活中',9:'正在停止',10:'已停止',11:'服务中',12:'启动中',13:'已启用（降级）',32771:'已启用',32768:'已禁用'},
-  RequestedState: {0:'无请求',2:'已启用',3:'已禁用',5:'不适用',7:'未激活',12:'待机'},
-  EnabledDefault: {2:'已启用',3:'已禁用',7:'未激活'},
+  RequestedState: {0:'未知',2:'已启用',3:'已禁用',4:'已关机',5:'无变化',6:'重启',7:'复位',8:'不适用',12:'无请求（固件默认）'},
+  EnabledDefault: {2:'已启用',3:'已禁用',5:'不适用',7:'未激活'},
   HealthState: {0:'未知',5:'正常',10:'降级',15:'严重',20:'严重故障',25:'正常',30:'警告'},
   OperationalStatus: {0:'未知',1:'其它',2:'正常',3:'降级',4:'压力过大',5:'预测性故障',6:'错误',7:'不可恢复错误',8:'正在启动',9:'正在停止',10:'已停止',11:'服务中',12:'无数据',13:'已完成',14:'电源模式',15:'正在重定位',16:'正在格式化'},
-  Dedicated: {32:'受管主机'},
-  ProvisioningMode: {0:'未配置',1:'已配置（企业模式）',2:'已配置（客户端模式）'},
+  Dedicated: {14:'管理子系统（英特尔 AMT）',32:'受管主机'},
+  ProvisioningMode: {0:'未配置',1:'管理员控制模式（企业模式）',2:'客户端控制模式（客户端模式）'},
   ProvisioningState: {0:'未激活',1:'正在配置',2:'已配置',3:'正在启用',4:'已启用'},
   PowerSource: {0:'未知',1:'交流电源',2:'直流电源',3:'电池',4:'不间断电源',5:'其它'},
-  OptInRequired: {0:'无需用户同意',1:'需要用户同意',2:'仅在本地显示时需同意'},
+  PowerState: {0:'未知',1:'其他',2:'已开机',3:'浅睡眠',4:'深度睡眠',5:'循环上电',6:'强制关机',7:'休眠',8:'已关机',9:'强制循环上电',10:'硬件复位',11:'诊断中断（NMI）',12:'软关机',13:'强制关机（优雅）',14:'软复位',15:'循环上电（软关机优雅）',16:'循环上电（强制关机优雅）'},
+  OptInRequired: {0:'无需用户同意',1:'仅本地显示器开启时需要同意',2:'始终需要用户同意'},
   OptInState: {0:'尚未请求同意',1:'已请求同意',2:'同意码显示中',3:'已获得用户同意',4:'用户拒绝同意'},
   PrivacyLevel: {0:'默认',1:'增强隐私',2:'最大隐私'},
-  PreferredAddressFamily: {0:'未知',1:'仅 IPv4',2:'仅 IPv6',3:'IPv4 与 IPv6 均可用'},
-  PasswordModel: {0:'未设置',1:'仅管理员密码',2:'管理员与用户密码'},
+  PreferredAddressFamily: {0:'未指定',1:'仅 IPv4',2:'仅 IPv6',3:'IPv4 与 IPv6 均可用'},
+  PasswordModel: {0:'未设置密码',1:'仅管理员密码',2:'管理员与用户密码'},
   MemoryType: {20:'DDR（第一代）',21:'DDR2（第二代）',22:'DDR2 全缓冲',24:'DDR3（第三代）',26:'DDR4（第四代）',27:'低功耗 DDR',28:'低功耗 DDR2',29:'低功耗 DDR3',30:'低功耗 DDR4',34:'DDR5（第五代）'},
-  FormFactor: {8:'双列直插内存条（DIMM）',12:'小型双列直插内存条（SO-DIMM）',13:'SRIMM 内存条',7:'单列直插内存条（SIMM）'},
-  PackageType: {3:'机箱',4:'背板',5:'系统主板',6:'模块或板卡',7:'扩展板',8:'子板',9:'板卡'},
+  FormFactor: {7:'SIMM 内存条',8:'DIMM 内存条',9:'TSOP 内存模块',10:'PGA 封装',11:'RIMM 内存条',12:'SO-DIMM 小型内存条',13:'SRIMM 内存条',23:'LGA 封装',24:'芯片裸片（Die）'},
+  PackageType: {1:'其他',2:'未知',3:'机箱',4:'背板',5:'系统主板',6:'模块或板卡',7:'扩展板',8:'子机箱',9:'主板（板卡）',10:'模块',11:'扩展卡',15:'存储介质（硬盘）'},
   ChassisPackageType: {1:'其它',2:'未知',3:'台式机',4:'薄型台式机',5:'迷你机箱',6:'迷你塔式',7:'塔式',8:'便携式',9:'笔记本',10:'手提式',11:'手持式',12:'掌上型',13:'一体机',14:'子机箱',15:'空间节省型',16:'超薄型',17:'塔式主机',18:'可扩展机箱',19:'机架式机箱',20:'机架式刀片',21:'刀片机箱',22:'机架式机箱',23:'机柜',24:'立式机柜',30:'平板电脑',31:'转换机箱',32:'半机架',33:'小型机箱',34:'超薄台式机',35:'桌面瘦客户机'},
-  KVMProtocol: {0:'未知',1:'远程桌面标准协议',2:'其它'},
-  LogState: {0:'正常',1:'已满',2:'正在清除'},
-  OverwritePolicy: {0:'未知',1:'先进先覆盖',2:'永不覆盖',3:'循环覆盖'}
+  KVMProtocol: {0:'未知',1:'其他',2:'远程桌面标准协议（RFB）',4:'英特尔 AMT 远程桌面（RFB）'},
+  LogState: {0:'正常',1:'已满',2:'正在清除',3:'已满',4:'正常（可写入）'},
+  OverwritePolicy: {0:'未知',1:'先进先覆盖',2:'永不覆盖',3:'循环覆盖'},
+  CPUStatus: {0:'未知',1:'正常工作',2:'已被用户禁用',3:'已被固件（BIOS）禁用',4:'空闲',5:'其他'}
 };
 
 const REALM_ZH = {
@@ -310,31 +408,67 @@ const REALM_ZH = {
   '32': '固件设置', '64': '安全审计', '128': '本地用户管理'
 };
 
+const CPU_FAMILY_ZH = {
+  '40':'英特尔 酷睿双核处理器', '41':'英特尔 酷睿双核移动处理器', '42':'英特尔 酷睿单核移动处理器',
+  '43':'英特尔 凌动处理器', '205':'英特尔 酷睿 i5 系列', '206':'英特尔 酷睿 i3 系列',
+  '214':'多核英特尔至强系列'
+};
+
 const PHRASES_ZH = [
+  [/Intel\(r\)\s*AMT\s+Subsystem/gi, '英特尔 AMT 管理子系统'],
+  [/Intel\(r\)\s*AMT\s*:\s*General Settings/gi, '英特尔 AMT 通用设置'],
+  [/Intel\(r\)\s*AMT\s*:\s*MessageLog\s*\d*/gi, '英特尔 AMT 事件日志'],
+  [/Intel\(r\)\s*AMT\s*:\s*Audit Log/gi, '英特尔 AMT 审核日志'],
+  [/Intel\(r\)\s*AMT\s+Power Management Service/gi, '英特尔 AMT 电源管理服务'],
+  [/Intel\(r\)\s*AMT\s+Redirection Service/gi, '英特尔 AMT 重定向服务'],
+  [/Intel\(r\)\s*AMT\s+Setup and Configuration Service/gi, '英特尔 AMT 配置服务'],
+  [/Intel\(r\)\s*AMT\s+OptIn Service/gi, '英特尔 AMT 用户同意服务'],
+  [/Intel\(r\)\s*AMT\s+Ethernet Port Settings(?:\s*\d+)?/gi, '英特尔 AMT 有线网卡设置'],
+  [/Intel\(r\)\s*AMT\s+Ethernet Port/gi, '英特尔 AMT 管理网卡'],
+  [/Intel\(r\)\s*AMT\s+Boot Capabilities/gi, '英特尔 AMT 启动与重定向能力'],
   [/Intel\(r\)\s*AMT/gi, '英特尔 AMT'],
-  [/Intel\(r\)\s*IPS\s+IPv6\s+Settings/gi, 'IPv6 网络设置'],
+  [/Intel\(r\)\s*IPS\s+IPv6\s+Settings(?:\s*\d+)?/gi, 'IPv6 网络设置'],
   [/Intel\(r\)\s*IPS/gi, '英特尔 IPS'],
-  [/Intel\(r\)\s*Active\s+Management\s+Technology/gi, '英特尔主动管理技术'],
-  [/Intel\s+Corporation/gi, '英特尔公司'],
-  [/KVM\s+Redirection\s+Settings/gi, '远程桌面重定向设置'],
-  [/KVM\s+Redirection/gi, '远程桌面重定向'],
-  [/Redirection\s+Service/gi, '重定向服务'],
-  [/General\s+Settings/gi, '通用设置'],
-  [/Alarm\s+Clock\s+Service/gi, '闹钟服务'],
-  [/Managed\s+System\s+Base\s+Board/gi, '受管系统主板'],
-  [/Managed\s*System/gi, '受管系统'],
-  [/Ethernet\s+Port\s+Settings/gi, '有线网卡设置'],
-  [/Setup\s+And\s+Configuration\s+Service/gi, '配置服务'],
-  [/Boot\s+Capabilities/gi, '启动与重定向能力'],
-  [/User\s+Consent|Opt-?In/gi, '用户同意'],
+  [/Intel\(r\)\s*KVM Redirection Settings/gi, '远程桌面重定向设置'],
+  [/KVM Redirection Service Access Point/gi, '远程桌面服务访问入口'],
+  [/KVM Redirection/gi, '远程桌面重定向'],
+  [/Redirection Service/gi, '重定向服务'],
+  [/General Settings/gi, '通用设置'],
+  [/Alarm Clock Service/gi, '唤醒闹钟服务'],
+  [/Setup And Configuration Service/gi, '配置服务'],
+  [/Boot Capabilities/gi, '启动与重定向能力'],
+  [/User Consent|Opt-?In/gi, '用户同意'],
+  [/Managed System Storage Media Package/gi, '受管主机存储介质（硬盘）'],
+  [/Managed System Processor Chip/gi, '受管主机处理器'],
+  [/Managed System Memory Chip/gi, '受管主机内存条'],
+  [/Managed System Base Board/gi, '受管主机主板'],
+  [/Managed System Chassis/gi, '受管主机机箱'],
+  [/Managed System PCI Device/gi, '受管主机 PCIe 设备'],
+  [/Managed System Media Access Device/gi, '受管主机存储设备'],
+  [/Managed System CPU/gi, '受管主机处理器'],
+  [/Managed System/gi, '受管主机'],
+  [/Intel\s*\(R\)?\s*Corporation/gi, '英特尔公司'],
+  [/Intel\(R\)\s*Core\(TM\)/gi, '英特尔 酷睿 '],
+  [/Intel\(R\)\s*/gi, '英特尔 '],
+  [/American Megatrends[^,]*/gi, '美国安迈（AMI）'],
+  [/Kingston/gi, '金士顿'],
+  [/Unknown SATA Disk/gi, '未知 SATA 硬盘'],
+  [/To Be Filled By O\.E\.M\.?/gi, '未提供（主板默认项）'],
+  [/Default\s+string/gi, '未提供'],
+  [/^System Memory$/i, '系统内存'],
+  [/^Primary BIOS Features$/i, '主 BIOS 特性'],
+  [/^Primary BIOS$/i, '主 BIOS'],
+  [/^Power Supply$/i, '电源'],
+  [/^Fan$/i, '风扇'],
   [/^Flash$/i, '固件'],
-  [/^Default\s+string$/i, '默认值（未填写）'],
   [/^Default$/i, '默认'],
   [/^Local$/i, '本地'],
-  [/^Intel$/i, '英特尔']
+  [/^Intel$/i, '英特尔'],
+  [/\(TM\)|\(R\)/g, '']
 ];
 
 const CLOCK_KEYS = { CurrentClockSpeed: 1, MaxClockSpeed: 1, ExternalBusClockSpeed: 1, Speed: 1, ConfiguredMemoryClockSpeed: 1, MaxMemorySpeed: 1 };
+const EMPTY_UNSET_KEYS = new Set(['HostName','DomainName','HostOSFQDN','TrustedDNSSuffix','RFBPassword','ProvisioningServerOTP','ManualInterfaceID']);
 
 function isCjkKey(k) {
   return /[\u4e00-\u9fff]/.test(String(k || ''));
@@ -345,8 +479,60 @@ const BOOL_NUM_KEYS = new Set([
   'ListenerEnabled','SharedFQDN','SharedDynamicIP','SharedMAC','SharedStaticIp','LinkIsUp','IpSyncEnabled','DHCPEnabled',
   'DoubleBufferEnabled','DoubleBufferActive','EnabledByMEBx','Is5900PortEnabled','ZlibControlSupported',
   'GrayscalePixelFormatSupported','BackToBackFbMode','AMTSecureBootControl','BIOSSecureBoot','CanModifyOptInPolicy',
-  'IsFrozen','IsEntity','CanBeFRUed','IsSpeedInMhz','DeleteOnCompletion'
+  'IsFrozen','IsEntity','CanBeFRUed','IsSpeedInMhz','DeleteOnCompletion','PrimaryBIOS','SSDPEnabled','ThunderboltDockEnabled'
 ]);
+
+function formatGuid(s){
+  const h = String(s || '').replace(/[^0-9a-fA-F]/g, '');
+  if (h.length === 32) return h.slice(0,8) + '-' + h.slice(8,12) + '-' + h.slice(12,16) + '-' + h.slice(16,20) + '-' + h.slice(20);
+  return String(s || '') || '—';
+}
+function formatMac(s){
+  const h = String(s || '').replace(/[^0-9a-fA-F]/g, '');
+  if (h.length === 12) return h.toUpperCase().match(/.{2}/g).join(':');
+  return String(s || '') || '—';
+}
+function fmtBytes(n){
+  n = Number(n);
+  if (!isFinite(n) || n <= 0) return '—';
+  const units = ['字节', 'KB', 'MB', 'GB', 'TB', 'PB'];
+  let i = 0;
+  while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+  const v = i <= 1 ? n.toFixed(0) : n.toFixed(2).replace(/\.?0+$/, '');
+  return v + ' ' + units[i];
+}
+function fmtStorageKB(kb){
+  const n = Number(kb);
+  if (!isFinite(n) || n <= 0) return '—';
+  return fmtBytes(n * 1024);
+}
+function fmtClock(s){
+  const n = Number(s);
+  if (!isFinite(n) || n <= 0) return '—';
+  if (n >= 1000) return (n / 1000).toFixed(2) + ' GHz（' + n + ' 兆赫）';
+  return n + ' 兆赫';
+}
+function fmtBps(s){
+  const n = Number(s);
+  if (!isFinite(n) || n <= 0) return '—';
+  if (n >= 1e9) return (n / 1e9).toFixed(1) + ' Gbps（千兆比特每秒）';
+  if (n >= 1e6) return (n / 1e6).toFixed(0) + ' Mbps（兆比特每秒）';
+  return n + ' 比特每秒';
+}
+function fmtDateZh(s){
+  const str = String(s == null ? '' : s).trim();
+  if (!str || str === '0') return '—';
+  if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+    const p = str.slice(0, 10).split('-');
+    return p[0] + '年' + Number(p[1]) + '月' + Number(p[2]) + '日';
+  }
+  if (/^\d{10,13}$/.test(str)) {
+    const ms = str.length === 13 ? Number(str) : Number(str) * 1000;
+    const d = new Date(ms);
+    if (!isNaN(d.getTime())) return d.toLocaleString('zh-CN', { hour12: false });
+  }
+  return str;
+}
 
 function zhKey(k) {
   if (FIELD_ZH[k]) return FIELD_ZH[k];
@@ -357,23 +543,40 @@ function zhKey(k) {
 function zhValue(key, val) {
   if (val === undefined || val === null) return '—';
   let s = String(val);
-  if (s === '') return '';
+  if (s === '') {
+    if (EMPTY_UNSET_KEYS.has(key)) return '未设置';
+    return '';
+  }
   if (isCjkKey(key)) return s;
+  if (s === '::' || s === '0.0.0.0') return '未配置';
+  const low = s.toLowerCase();
+  if (low === 'true') return '是';
+  if (low === 'false') return '否';
   if (s === 'Other') return '其他';
   if (s === 'Unknown') return '未知';
-  if (s === 'true') return '是';
-  if (s === 'false') return '否';
+  if (s === 'OK') return '正常';
   if (BOOL_NUM_KEYS.has(key) && (s === '1' || s === '0')) return s === '1' ? '是' : '否';
-  if (key === 'DigestRealm') return s.replace(/^Digest:/, '摘要认证标识：');
   const map = VALUE_MAP[key];
   if (map && Object.prototype.hasOwnProperty.call(map, s)) return map[s];
-  if (key === 'Capacity' && /^\d+$/.test(s)) {
-    const kb = Number(s);
-    if (kb >= 1024 * 1024) return (kb / 1024 / 1024).toFixed(0) + ' GB（' + (kb / 1024).toFixed(0) + ' MB）';
-    if (kb >= 1024) return (kb / 1024).toFixed(0) + ' MB';
-    return kb + ' KB';
+  if (key === 'DigestRealm') return '已配置（摘要认证域，标识已隐藏）';
+  if (key === 'ProvisioningServerOTP') return '已设置（内容已隐藏）';
+  if (key === 'RFBPassword') return '已设置（内容已隐藏）';
+  if (key === 'PlatformErase') return Number(s) ? '支持' : '不支持';
+  if (key === 'OtherIdentifyingInfo' || key === 'PlatformGUID') return formatGuid(s);
+  if (key === 'MACAddress' || key === 'NetworkAddresses') return formatMac(s);
+  if (key === 'ReleaseDate' || key === 'LastChange' || key === 'TimeOfLastRecord') return fmtDateZh(s);
+  if (key === 'Capacity') return fmtBytes(s);
+  if (key === 'MaxMediaSize') return fmtStorageKB(s);
+  if (key === 'TotalOutputPower') { const n = Number(s); return (isFinite(n) && n > 0) ? (n / 1000).toFixed(1) + ' 瓦（约）' : '—'; }
+  if (key === 'Family' && CPU_FAMILY_ZH[s]) return CPU_FAMILY_ZH[s];
+  if (key === 'AvailableRequestedPowerStates') {
+    return s.split(/[,\s]+/).filter(Boolean).map(function(x){ return (VALUE_MAP.PowerState && VALUE_MAP.PowerState[x]) || x; }).join('、');
   }
-  if (CLOCK_KEYS[key] && /^\d+$/.test(s)) return s + ' 兆赫';
+  if (CLOCK_KEYS[key] && /^\d+$/.test(s)) {
+    if (Number(s) === 0) return '—';
+    if (key === 'CurrentClockSpeed' || key === 'MaxClockSpeed') return fmtClock(s);
+    return s + ' 兆赫';
+  }
   if (key === 'Realms') return formatRealms(s);
   let out = s;
   for (const [re, rep] of PHRASES_ZH) out = out.replace(re, rep);
@@ -414,18 +617,61 @@ function buildEnvelope({ action, resourceUri, selectorSet, bodyXml }) {
 
 function cryptoRandom(){ return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:r&0x3|0x8).toString(16);}); }
 
-/** 透传一条 SOAP 报文到后端代理（凭证由服务端会话提供，浏览器不再接触密码） */
-async function callWsman(envelope) {
-  if (!state.conn) throw new Error('尚未登录管理台');
-  const resp = await fetch('/api/wsman', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'same-origin',
-    body: JSON.stringify({ envelope })
+/** 管理请求排队：AMT 管理服务对高并发敏感（并发会话过多会挂起），这里限制最多 2 个同时进行并设置超时 */
+const WSMAN_MAX_CONCURRENT = 2;
+let wsmanActive = 0;
+const wsmanPending = [];
+function callWsman(envelope) {
+  return new Promise(function(resolve, reject){
+    const run = async function(){
+      wsmanActive++;
+      try { resolve(await callWsmanOnce(envelope)); }
+      catch (e) { reject(e); }
+      finally {
+        wsmanActive--;
+        while (wsmanActive < WSMAN_MAX_CONCURRENT && wsmanPending.length) wsmanPending.shift()();
+      }
+    };
+    if (wsmanActive < WSMAN_MAX_CONCURRENT) run(); else wsmanPending.push(run);
   });
+}
+
+async function callWsmanOnce(envelope) {
+  if (!state.conn) throw new Error('尚未登录管理台');
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 25000);
+  let resp;
+  try {
+    resp = await fetch('/api/wsman', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      signal: ctrl.signal,
+      body: JSON.stringify({ envelope })
+    });
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw new Error('主机管理接口响应超时（25 秒），请检查主机是否在线后重试');
+    throw new Error('无法连接管理服务：' + (e && e.message ? e.message : e));
+  } finally {
+    clearTimeout(timer);
+  }
   if (resp.status === 401) {
-    window.location.replace('/');
-    throw new Error('会话已过期，请重新登录。');
+    let errData = null;
+    try { errData = await resp.json(); } catch(e) {}
+    if (errData && errData.code === 'NO_VPRO_SESSION') {
+      state.conn = null;
+      state.connected = false;
+      if (state.nav !== 'connect') {
+        state.nav = 'connect';
+        if (typeof updateSessionBar === 'function') updateSessionBar();
+        if (typeof setActiveNav === 'function') setActiveNav('connect');
+        toast('尚未连接博锐主机，请先填写博锐主机信息。', 'err');
+        if (typeof render === 'function') render();
+      }
+      throw new Error(errData.error || '尚未连接博锐主机');
+    }
+    window.location.replace('/login.html');
+    throw new Error('面板会话已过期，请重新登录。');
   }
   let data;
   try { data = await resp.json(); } catch(e) { throw new Error('管理服务返回异常（HTTP ' + resp.status + '）'); }
@@ -941,8 +1187,9 @@ async function renderStatus(){
   const navAtStart = state.nav;
   const main = $('main');
   main.innerHTML = panelTitle('系统状态', state.conn?.name || '') + `<div class="body"><div class="note">正在读取系统信息…</div></div>`;
-  const [cs, gs, redir, kvm, sap, boot, sw, setup, optin] = await Promise.all([
+  const [cs, assoc, gs, redir, kvm, sap, boot, sw, setup, optin] = await Promise.all([
     loadSafe(()=>wsmanGet(NS.cim+'CIM_ComputerSystem',[{name:'Name',value:'ManagedSystem'}])),
+    loadSafe(()=>wsmanEnumerate(NS.cim+'CIM_AssociatedPowerManagementService')),
     loadSafe(()=>wsmanGet(NS.amt+'AMT_GeneralSettings')),
     loadSafe(()=>wsmanGet(NS.amt+'AMT_RedirectionService')),
     loadSafe(()=>wsmanGet(NS.ips+'IPS_KVMRedirectionSettingData')),
@@ -953,22 +1200,27 @@ async function renderStatus(){
     loadSafe(()=>wsmanGet(NS.ips+'IPS_OptInService'))
   ]);
   const csI = cs.instance || {}, gsI = gs.instance || {}, rdI = redir.instance || {}, sapI = sap.instance || {}, bootI = boot.instance || {}, optI = optin.instance || {};
+  const assocI = (assoc.instances || [])[0] || {};
   const softs = sw.instances || [];
-  const ver = (softs.find(x=>/flash/i.test(x.InstanceID||'')) || softs[0] || {}).VersionString || '';
+  const swMap = {};
+  softs.forEach(function(x){ if (x.InstanceID) swMap[x.InstanceID] = x.VersionString || ''; });
+  const ver = swMap['Flash'] || swMap['AMT'] || (softs.find(x=>/flash/i.test(x.InstanceID||'')) || softs[0] || {}).VersionString || '';
+  const powerState = assocI.PowerState == null ? '' : String(assocI.PowerState);
+  const powerZh = (VALUE_MAP.PowerState && VALUE_MAP.PowerState[powerState]) || '未知';
   const features = [
     {label:'串口重定向能力', on: bootI.SOL === 'true', detail: bootI.SOL === 'true' ? '已具备' : '未开启或未检测到'},
     {label:'光驱重定向能力', on: bootI.IDER === 'true', detail: bootI.IDER === 'true' ? '已具备' : '未开启或未检测到'},
-    {label:'远程桌面重定向', on: Boolean(sapI.EnabledState && sapI.EnabledState !== '3'), detail: '启用状态：' + zhValue('EnabledState', sapI.EnabledState)},
-    {label:'重定向端口监听', on: rdI.ListenerEnabled === 'true', detail: rdI.ListenerEnabled === 'true' ? '已开启' : '未开启'},
+    {label:'远程桌面（KVM）', on: Boolean(sapI.EnabledState && sapI.EnabledState !== '3'), detail: '状态：' + zhValue('EnabledState', sapI.EnabledState) + '；协议：' + zhValue('KVMProtocol', sapI.KVMProtocol)},
+    {label:'远程桌面端口监听', on: rdI.ListenerEnabled === 'true', detail: rdI.ListenerEnabled === 'true' ? '已开启' : '未开启'},
     {label:'固件设置 / 网络启动能力', on: bootI.BIOSSetup === 'true' && bootI.ForcePXEBoot === 'true', detail: '进入固件设置：' + zhValue('BIOSSetup', bootI.BIOSSetup) + '；网络启动：' + zhValue('ForcePXEBoot', bootI.ForcePXEBoot)},
-    {label:'用户同意策略', on: optI.OptInRequired === '0', detail: optI.OptInRequired === '0' ? '无需用户同意' : ('需要用户在远程屏幕确认同意码（' + zhValue('OptInRequired', optI.OptInRequired) + '）')}
+    {label:'用户同意策略', on: optI.OptInRequired === '0', detail: zhValue('OptInRequired', optI.OptInRequired)}
   ];
   const hostInfo = {
-    '名称': zhValue('ElementName', csI.Name) || '—',
-    '元素名称': zhValue('ElementName', csI.ElementName) || '—',
-    '启用状态': zhValue('EnabledState', csI.EnabledState) || '—',
-    '设备用途': zhValue('Dedicated', csI.Dedicated) || '—',
-    '固件版本': ver || '—',
+    '设备名称': zhValue('ElementName', csI.ElementName) || '受管主机',
+    '主机电源状态': powerZh,
+    '管理控制器状态': '在线（管理服务正常响应）',
+    'AMT 固件版本': ver || '—',
+    '系统 GUID': csI.OtherIdentifyingInfo ? formatGuid(csI.OtherIdentifyingInfo) : '未提供',
     '配置模式': zhValue('ProvisioningMode', setup.instance?.ProvisioningMode) || '—',
     '配置状态': zhValue('ProvisioningState', setup.instance?.ProvisioningState) || '—',
     '零接触配置': zhValue('ZeroTouchConfigurationEnabled', setup.instance?.ZeroTouchConfigurationEnabled) || '—'
@@ -976,26 +1228,52 @@ async function renderStatus(){
   if (state.nav !== navAtStart) return;
   main.innerHTML = panelTitle('系统状态', `${state.conn?.host} · ${state.conn?.tls?'加密连接（TLS）':'明文连接'} · 端口 ${state.conn?.port}`) + `
     <div class="body">
+      <div class="note">当前主机：<b>${esc(powerZh)}</b>${powerState === '8' ? '。如需开机，请前往「电源操作」执行开机。' : ''}</div>
       <div class="row">
         <div class="card"><h2>主机信息</h2><div class="body">${kvTable(hostInfo)}</div></div>
-        <div class="card"><h2>通用设置</h2><div class="body">${kvTable(gsI,['HostName','DomainName','HostOSFQDN','NetworkInterfaceEnabled','PingResponseEnabled','AMTNetworkEnabled','WsmanOnlyMode','SharedFQDN','DigestRealm','PreferredAddressFamily'])}</div></div>
+        <div class="card"><h2>通用设置</h2><div class="body">${kvTable(gsI,['HostName','DomainName','HostOSFQDN','NetworkInterfaceEnabled','PingResponseEnabled','AMTNetworkEnabled','WsmanOnlyMode','SharedFQDN','PreferredAddressFamily','DigestRealm'])}</div></div>
       </div>
       <div class="card"><h2>功能状态</h2><div class="body">
         ${features.map(f=>`<div style="padding:6px 0"><span class="badge ${f.on?'g':'gray'}">${f.on?'已启用':'未启用 / 需确认'}</span> ${esc(f.label)} <span class="muted" style="font-size:12px">— ${esc(f.detail)}</span></div>`).join('')}
       </div></div>
-      ${gs.error?wrapError(gs.error):''}${cs.error?wrapError(cs.error):''}
+      ${gs.error?wrapError(gs.error):''}${cs.error?wrapError(cs.error):''}${assoc.error?wrapError(assoc.error):''}
     </div>`;
 }
 
+const POWER_RV_ZH = {
+  0:'主机已接受该请求', 1:'主机不支持该操作', 2:'主机未执行该操作（常见原因：主机当前状态不允许，或目标状态已存在）',
+  3:'等待主机响应超时', 4:'操作执行失败', 5:'参数无效', 6:'设备正在使用中',
+  4096:'请求已进入后台执行', 4097:'主机当前状态不允许该操作', 4098:'主机不支持超时参数', 4099:'主机忙，请稍后重试'
+};
+
 async function renderPower(){
+  const navAtStart = state.nav;
   const main = $('main');
   main.innerHTML = panelTitle('电源操作') + `<div class="body">
-    <div class="note warn">电源操作会立即作用于目标主机，请确认当前处于维护窗口并已保存主机上的重要数据。控制通道与 MeshCommander 相同，通过电源管理服务下发请求。</div>
+    <div class="note warn">电源操作会立即作用于目标主机，请确认当前处于维护窗口并已保存主机上的重要数据。控制通道与 MeshCommander 相同，通过电源管理服务下发请求；睡眠、休眠、软关机、软复位属于系统级电源动作，需要主机安装英特尔本地管理服务，若主机未安装可能返回代码 2。</div>
+    <div class="card"><h2>当前主机状态</h2><div class="body" id="powerNow"><div class="empty">正在读取当前电源状态…</div></div></div>
     <div class="pgrid">
       ${POWER_ACTIONS.map(a=>`<div class="pcard"><h3>${a.label}</h3><p>${a.desc}</p><button class="btn" data-power="${a.v}" data-label="${a.label}">执行「${a.label}」</button></div>`).join('')}
     </div>
     <div id="powerResult" style="margin-top:14px"></div>
   </div>`;
+
+  async function refreshPowerNow(){
+    const el = $('powerNow');
+    if (!el || state.nav !== navAtStart) return;
+    try {
+      const r = await wsmanEnumerate(NS.cim+'CIM_AssociatedPowerManagementService');
+      const inst = (r.instances || [])[0] || {};
+      const ps = inst.PowerState == null ? '' : String(inst.PowerState);
+      const stateZh = (VALUE_MAP.PowerState && VALUE_MAP.PowerState[ps]) || '未知';
+      const avail = String(inst.AvailableRequestedPowerStates || '').split(/[,\s]+/).filter(Boolean)
+        .map(x=>POWER_LABEL[x] || (VALUE_MAP.PowerState && VALUE_MAP.PowerState[x]) || x).join('、');
+      el.innerHTML = `<div><span class="badge ${ps === '2' ? 'g' : 'gray'}">${esc(stateZh)}</span> <span class="muted">电源状态代码：${esc(ps || '—')}</span></div>` +
+        (avail ? `<div class="note" style="margin:10px 0 0">当前状态下主机可执行的操作：<b>${esc(avail)}</b></div>` : '');
+    } catch(e) { el.innerHTML = wrapError(e); }
+  }
+  refreshPowerNow();
+
   main.querySelectorAll('[data-power]').forEach(b=>b.onclick=async()=>{
     const v = b.dataset.power, label = b.dataset.label;
     if (!window.confirm(`确定要对目标主机执行「${label}」吗？该操作会立即生效。`)) return;
@@ -1004,14 +1282,12 @@ async function renderPower(){
     try {
       const out = await wsmanInvoke(NS.cim+'CIM_PowerManagementService','RequestPowerStateChange',{
         PowerState: v,
-        ManagedElement: `<a:ReferenceParameters xmlns:a="${NS.addressing}">
-          <w:ResourceURI xmlns:w="${NS.wsman}">${NS.cim}CIM_ComputerSystem</w:ResourceURI>
-          <w:SelectorSet xmlns:w="${NS.wsman}"><w:Selector Name="Name">ManagedSystem</w:Selector></w:SelectorSet>
-        </a:ReferenceParameters>`
-      });
+        ManagedElement: `<a:Address xmlns:a="${NS.addressing}">${NS.addressing}/role/anonymous</a:Address><a:ReferenceParameters xmlns:a="${NS.addressing}"><w:ResourceURI xmlns:w="${NS.wsman}">${NS.cim}CIM_ComputerSystem</w:ResourceURI><w:SelectorSet xmlns:w="${NS.wsman}"><w:Selector Name="Name">ManagedSystem</w:Selector></w:SelectorSet></a:ReferenceParameters>`
+      }, [{name:'Name', value:'Intel(r) AMT Power Management Service'}]);
       const rv = out.instance?.ReturnValue ?? '0';
-      const ok = Number(rv) === 0;
-      resEl.innerHTML = `<div class="note ${ok?'':'warn'}">动作「${esc(label)}」已下发（动作编号 ${v}），${ok ? '主机已接受该请求。' : '返回结果：' + esc(rv) + '，请检查主机状态。'}</div>`;
+      const ok = rv === '0' || rv === '4096';
+      resEl.innerHTML = `<div class="note ${ok?'':'warn'}">已向主机下发「${esc(label)}」（电源动作代码 ${v}）。<br>主机返回代码：${esc(rv)} — ${esc(POWER_RV_ZH[rv] || '未知返回结果')}</div>`;
+      setTimeout(refreshPowerNow, 800);
     } catch(e){ resEl.innerHTML = wrapError(e); }
   });
 }
@@ -1828,27 +2104,250 @@ async function renderNetwork(){
     <div class="card"><h2>主机名与域名常规设置</h2><div class="body">${gs.instance?kvTable(gs.instance,['HostName','DomainName','HostOSFQDN','SharedFQDN','NetworkInterfaceEnabled','AMTNetworkEnabled','PingResponseEnabled','RmcpPingResponseEnabled','WsmanOnlyMode','PreferredAddressFamily','DigestRealm']):wrapError(gs.error||new Error('无常规设置'))}</div></div>`;
 }
 
+/* ---------- 硬件信息中文解析辅助 ---------- */
+const PCI_VENDOR_ZH = {
+  '10de':'英伟达', '8086':'英特尔', '2646':'金士顿', '1002':'超威（AMD）', '1022':'超威（AMD）',
+  '10ec':'瑞昱', '1b21':'祥硕', '14c3':'联发科', '1a03':'信骅科技', '144d':'三星', '1c5c':'海力士'
+};
+const PCI_SUBVENDOR_ZH = {
+  '1458':'技嘉', '1043':'华硕', '1462':'微星', '2646':'金士顿', '8086':'英特尔', '10de':'英伟达',
+  '1028':'戴尔', '17aa':'联想', '19da':'索泰', '107d':'丽台', '3842':'艾维克', '1b4b':'美满电子'
+};
+const PCI_CLASS_ZH = {
+  '3/0':'显卡（VGA 兼容显示控制器）', '3/2':'3D 显示控制器', '3/80':'其他显示控制器',
+  '4/3':'高清音频控制器', '4/0':'视频与音频设备', '4/1':'音频设备',
+  '1/8':'NVMe 固态硬盘控制器', '1/6':'SATA 存储控制器', '1/1':'IDE 存储控制器', '1/80':'其他存储控制器',
+  '2/0':'有线网卡（以太网控制器）', '2/80':'无线网卡', '2/1':'令牌环网络控制器',
+  '6/0':'桥接设备（主机桥）', '6/4':'PCIe 桥接器', '0/0':'传统 PCI 设备', '0/1':'VGA 兼容设备'
+};
+const PCI_KNOWN_DEVICES = {
+  '10de:2489': { type:'显卡', name:'GeForce RTX 3060 Ti 独立显卡（8 GB 显存）' },
+  '10de:228b': { type:'音频', name:'显卡高清音频控制器' },
+  '8086:125b': { type:'网络', name:'I226-LM 2.5GbE 有线网卡' },
+  '2646:5015': { type:'存储', name:'KC3000 系列 NVMe 固态硬盘控制器' }
+};
+function hex4(v){ const n = Number(v); return isFinite(n) ? n.toString(16).toUpperCase().padStart(4, '0') : '----'; }
+function tailNum(s){ const m = String(s || '').match(/(\d+)\s*$/); return m ? Number(m[1]) : -1; }
+function decodePciLocation(v){
+  const n = Number(v);
+  if (!isFinite(n) || n < 0) return '未提供';
+  const bus = (n >> 8) & 0xff, dev = (n >> 3) & 0x1f, fn = n & 0x7;
+  return bus.toString(16).toUpperCase().padStart(2,'0') + ':' + dev.toString(16).toUpperCase().padStart(2,'0') + '.' + fn;
+}
+function displayText(v){
+  if (v == null || v === '') return '—';
+  const out = zhValue('', String(v));
+  return out === '' ? '—' : out;
+}
+function softValue(v){
+  const s = String(v == null ? '' : v).trim();
+  if (!s || /^default\s*string$/i.test(s)) return '未提供';
+  return displayText(s);
+}
+function describePciDevice(inst){
+  const vid = hex4(inst.VendorID), did = hex4(inst.DeviceID);
+  const key = (vid + ':' + did).toLowerCase();
+  const known = PCI_KNOWN_DEVICES[key] || null;
+  const cc = String(inst.ClassCode == null ? '' : inst.ClassCode), sc = String(inst.Subclass == null ? '' : inst.Subclass);
+  const classZh = PCI_CLASS_ZH[cc + '/' + sc] || ('其他 PCIe 设备（类别 ' + cc + '/' + sc + '）');
+  const vendor = PCI_VENDOR_ZH[vid.toLowerCase()] || ('未知厂商（' + vid + '）');
+  const subVid = hex4(inst.SubsystemVendorID);
+  const subVendor = PCI_SUBVENDOR_ZH[subVid.toLowerCase()] || '';
+  const loc = decodePciLocation(inst.DeviceLocation);
+  const type = known ? known.type : classZh;
+  const name = known ? known.name : classZh;
+  return {
+    vid, did, key, vendor, subVendor, loc, type, name,
+    row: {
+      '设备类型': type,
+      '厂商': vendor,
+      '型号 / 说明': name,
+      '子系统厂商': subVendor || '未提供',
+      'PCI 地址': loc,
+      '硬件编号': vid + ':' + did
+    }
+  };
+}
+
 async function renderHardware(){
   const main = $('main');
-  main.innerHTML = panelTitle('硬件信息') + `<div class="body"><div class="empty">正在读取硬件信息…</div></div>`;
+  main.innerHTML = panelTitle('硬件信息', '处理器 / 内存 / 硬盘 / 显卡 / PCIe 设备') + `<div class="body"><div class="empty">正在读取硬件信息，请稍候…</div></div>`;
   const navAtStart = state.nav;
-  const [cs, sw, setup, cpu, mem, pkg] = await Promise.all([
-    loadSafe(()=>wsmanGet(NS.cim+'CIM_ComputerSystem',[{name:'Name',value:'ManagedSystem'}])),
-    loadSafe(()=>wsmanEnumerate(NS.cim+'CIM_SoftwareIdentity')),
-    loadSafe(()=>wsmanGet(NS.amt+'AMT_SetupAndConfigurationService')),
-    loadSafe(()=>wsmanEnumerate(NS.cim+'CIM_Processor')),
-    loadSafe(()=>wsmanEnumerate(NS.cim+'CIM_PhysicalMemory')),
-    loadSafe(()=>wsmanEnumerate(NS.cim+'CIM_PhysicalPackage'))
-  ]);
+  const fetchList = [
+    ()=>wsmanGet(NS.cim+'CIM_ComputerSystem',[{name:'Name',value:'ManagedSystem'}]),
+    ()=>wsmanEnumerate(NS.cim+'CIM_AssociatedPowerManagementService'),
+    ()=>wsmanEnumerate(NS.cim+'CIM_SoftwareIdentity'),
+    ()=>wsmanGet(NS.amt+'AMT_SetupAndConfigurationService'),
+    ()=>wsmanEnumerate(NS.cim+'CIM_Processor'),
+    ()=>wsmanEnumerate(NS.cim+'CIM_PhysicalMemory'),
+    ()=>wsmanEnumerate(NS.cim+'CIM_Chip'),
+    ()=>wsmanEnumerate(NS.cim+'CIM_PhysicalPackage'),
+    ()=>wsmanEnumerate(NS.cim+'CIM_MediaAccessDevice'),
+    ()=>wsmanEnumerate(NS.cim+'CIM_StorageExtent'),
+    ()=>wsmanEnumerate(NS.cim+'CIM_PCIController'),
+    ()=>wsmanEnumerate(NS.cim+'CIM_BIOSElement'),
+    ()=>wsmanEnumerate(NS.cim+'CIM_PowerSupply'),
+    ()=>wsmanEnumerate(NS.cim+'CIM_Fan'),
+    ()=>wsmanEnumerate(NS.amt+'AMT_EthernetPortSettings'),
+    ()=>wsmanEnumerate(NS.cim+'CIM_EthernetPort')
+  ];
+  const res = [];
+  for (const fn of fetchList) {
+    if (state.nav !== navAtStart) return;
+    res.push(await loadSafe(fn));
+  }
+  const [cs, assoc, sw, setup, cpu, mem, chip, pkg, media, ext, pci, bios, ps, fan, eth, ethPort] = res;
   if (state.nav !== navAtStart) return;
-  $('main').querySelector('.body').innerHTML = `
+
+  const assocI = (assoc.instances || [])[0] || {};
+  const powerState = assocI.PowerState == null ? '' : String(assocI.PowerState);
+  const powerZh = (VALUE_MAP.PowerState && VALUE_MAP.PowerState[powerState]) || '未知';
+
+  const swList = sw.instances || [];
+  const swMap = {};
+  swList.forEach(function(x){ if (x.InstanceID) swMap[x.InstanceID] = x.VersionString || ''; });
+  const fwVer = swMap['Flash'] || swMap['AMT'] || '—';
+
+  const cpuI = (cpu.instances || [])[0] || {};
+  const chipList = chip.instances || [];
+  const cpuChip = chipList.find(x=>x.CreationClassName === 'CIM_Chip' && /CPU|Processor/i.test((x.Tag || '') + ' ' + (x.ElementName || '')))
+    || chipList.find(x=>x.CreationClassName === 'CIM_Chip') || {};
+  const cpuRows = {
+    '处理器型号': displayText(cpuChip.Version || cpuI.DeviceID || '未检测到处理器'),
+    '插槽 / 编号': cpuI.DeviceID || '—',
+    '当前频率': zhValue('CurrentClockSpeed', cpuI.CurrentClockSpeed || '') || '—',
+    '最高频率': zhValue('MaxClockSpeed', cpuI.MaxClockSpeed || '') || '—',
+    '外频': zhValue('ExternalBusClockSpeed', cpuI.ExternalBusClockSpeed || '') || '—',
+    '处理器系列': zhValue('Family', cpuI.Family || '') || '—',
+    '处理器状态': zhValue('CPUStatus', cpuI.CPUStatus || '') || '—',
+    '运行状态': zhValue('OperationalStatus', cpuI.OperationalStatus || '') || '—'
+  };
+
+  const memList = mem.instances || [];
+  let memTotalBytes = memList.reduce(function(a, m){ return a + Number(m.Capacity || 0); }, 0);
+  if (!memTotalBytes) {
+    const sysMem = (ext.instances || []).find(x=>x.CreationClassName === 'CIM_Memory');
+    if (sysMem) memTotalBytes = Number(sysMem.NumberOfBlocks || 0) * Number(sysMem.BlockSize || 1);
+  }
+  const memRows = memList.map(function(m, i){
+    const clk = m.ConfiguredMemoryClockSpeed || m.MaxMemorySpeed || '';
+    return {
+      '内存条': '第 ' + (i + 1) + ' 条',
+      '插槽': m.BankLabel || ('插槽 ' + (i + 1)),
+      '容量': fmtBytes(Number(m.Capacity || 0)),
+      '类型': zhValue('MemoryType', m.MemoryType || '') || '—',
+      '频率': clk ? (Number(clk) === 0 ? '—' : clk + ' 兆赫') : '—',
+      '厂商': displayText(m.Manufacturer || '—'),
+      '部件号': softValue(m.PartNumber),
+      '序列号': softValue(m.SerialNumber)
+    };
+  });
+  const memCols = ['内存条','插槽','容量','类型','频率','厂商','部件号','序列号'];
+
+  const pkgInst = pkg.instances || [];
+  const mediaList = (media.instances || []).slice().sort(function(a,b){ return tailNum(a.DeviceID) - tailNum(b.DeviceID); });
+  const storagePkgs = pkgInst.filter(function(x){
+    return /storage media/i.test((x.Tag || '') + ' ' + (x.ElementName || '')) || String(x.PackageType) === '15';
+  }).sort(function(a,b){ return tailNum(a.Tag) - tailNum(b.Tag); });
+  let storageBytes = 0;
+  const storageRows = storagePkgs.map(function(p, idx){
+    const n = tailNum(p.Tag);
+    const mediaI = mediaList.find(function(m){ return tailNum(m.DeviceID) === n; }) || mediaList[idx] || {};
+    const kb = Number(mediaI.MaxMediaSize || 0);
+    if (kb > 0) storageBytes += kb * 1024;
+    return {
+      '序号': '硬盘 ' + ((n >= 0 ? n : idx) + 1),
+      '型号': p.Model ? displayText(p.Model) : '未提供',
+      '容量': kb > 0 ? fmtStorageKB(kb) : '未提供',
+      '序列号': softValue(p.SerialNumber)
+    };
+  });
+  const storageCols = ['序号','型号','容量','序列号'];
+
+  const cardI = pkgInst.find(x=>x.CreationClassName === 'CIM_Card') || {};
+  const chassisI = pkgInst.find(x=>x.CreationClassName === 'CIM_Chassis') || {};
+  const biosI = (bios.instances || [])[0] || {};
+  const boardRows = {
+    '主板型号': softValue(cardI.Model),
+    '主板厂商': softValue(cardI.Manufacturer),
+    '主板序列号': softValue(cardI.SerialNumber),
+    '主板版本': softValue(cardI.Version),
+    '机箱类型': zhValue('ChassisPackageType', chassisI.ChassisPackageType || '') || '—',
+    'BIOS 厂商': softValue(biosI.Manufacturer),
+    'BIOS 版本': softValue(biosI.Version),
+    'BIOS 发布日期': zhValue('ReleaseDate', biosI.ReleaseDate || '') || '—',
+    '是否主 BIOS': zhValue('PrimaryBIOS', biosI.PrimaryBIOS || '') || '—'
+  };
+
+  const pciList = pci.instances || [];
+  const pciDesc = pciList.map(describePciDevice);
+  const gpuDesc = pciDesc.find(function(d){ return d.type === '显卡' || /显示/.test(d.type); });
+  const gpuRows = gpuDesc ? {
+    '显卡型号': gpuDesc.name,
+    '显卡厂商': gpuDesc.vendor,
+    '板卡品牌（子系统厂商）': gpuDesc.subVendor || '未提供',
+    'PCI 地址': gpuDesc.loc,
+    '硬件编号': gpuDesc.vid + ':' + gpuDesc.did
+  } : { '显卡型号': '未通过带外管理检测到独立显卡' };
+  const pciCols = ['设备类型','厂商','型号 / 说明','子系统厂商','PCI 地址','硬件编号'];
+
+  const cfgI = setup.instance || {};
+  const firmwareRows = {
+    'AMT 固件版本': fwVer,
+    '固件构建编号': swMap['Build Number'] || '—',
+    '恢复固件版本': swMap['Recovery Version'] || '—',
+    '恢复构建编号': swMap['Recovery Build Num'] || '—',
+    '传统模式': swMap['Legacy Mode'] ? displayText(swMap['Legacy Mode']) : '—',
+    '配置模式': zhValue('ProvisioningMode', cfgI.ProvisioningMode || '') || '—',
+    '配置状态': zhValue('ProvisioningState', cfgI.ProvisioningState || '') || '—',
+    '密码模式': zhValue('PasswordModel', cfgI.PasswordModel || '') || '—',
+    '零接触配置': zhValue('ZeroTouchConfigurationEnabled', cfgI.ZeroTouchConfigurationEnabled || '') || '—'
+  };
+
+  function opSummary(list){
+    if (!list || !list.length) return '未检测到';
+    const vals = [];
+    list.forEach(function(x){ const v = zhValue('OperationalStatus', x.OperationalStatus || ''); if (v && !vals.includes(v)) vals.push(v); });
+    return vals.join('、') || '—';
+  }
+  const psList = ps.instances || [], fanList = fan.instances || [];
+  const ethI = (eth.instances || [])[0] || {};
+  const portI = (ethPort.instances || [])[0] || {};
+  const healthRows = {
+    '电源数量': psList.length + ' 个',
+    '电源状态': opSummary(psList),
+    '风扇数量': fanList.length + ' 个',
+    '风扇状态': opSummary(fanList),
+    '管理网卡': displayText(portI.ElementName || ethI.ElementName || '未检测到'),
+    '管理网卡物理地址': zhValue('MACAddress', ethI.MACAddress || portI.NetworkAddresses || '') || '—',
+    '管理网卡连接状态': ethI.LinkIsUp === 'true' ? '已连接' : (ethI.LinkIsUp === 'false' ? '未连接' : '—'),
+    '管理网卡最大速率': fmtBps(portI.MaxSpeed),
+    '管理网卡当前速率': fmtBps(portI.Speed),
+    '管理网卡地址': ethI.IPAddress || '未检测到',
+    '子网掩码': ethI.SubnetMask || '—',
+    '默认网关': ethI.DefaultGateway || '—',
+    '是否通过 DHCP 获取地址': zhValue('DHCPEnabled', ethI.DHCPEnabled || '') || '—'
+  };
+
+  const body = $('main').querySelector('.body');
+  if (!body) return;
+  body.innerHTML = `
+    <div class="note">以下为通过博锐管理通道读取的主机硬件清单，字段与数值已翻译为中文。当前主机电源状态：<b>${esc(powerZh)}</b>。${powerState === '8' ? '主机当前处于关机状态，部分由操作系统上报的信息可能无法读取。' : ''}</div>
     <div class="row">
-      <div class="card"><h2>计算机系统</h2><div class="body">${cs.instance?kvTable(cs.instance):wrapError(cs.error||new Error('无数据'))}</div></div>
-      <div class="card"><h2>固件版本与配置服务</h2><div class="body">${sw.instances?.length?gridTable(sw.instances):wrapError(sw.error||new Error('无固件记录'))}${setup.instance?kvTable(setup.instance,['ProvisioningMode','ProvisioningState','ZeroTouchConfigurationEnabled','EnabledState','PasswordModel']):''}</div></div>
+      <div class="card"><h2>处理器</h2><div class="body">${kvTable(cpuRows)}</div></div>
+      <div class="card"><h2>内存 <span class="muted" style="font-weight:400;font-size:12px">共 ${memList.length} 条 · 总容量 ${esc(memTotalBytes ? fmtBytes(memTotalBytes) : '未知')}</span></h2><div class="body">${memRows.length ? gridTable(memRows, memCols) : wrapError(mem.error || new Error('未检测到内存条'))}</div></div>
     </div>
-    <div class="card"><h2>处理器</h2><div class="body">${cpu.instances?.length?gridTable(cpu.instances):wrapError(cpu.error||new Error('无处理器记录'))}</div></div>
-    <div class="card"><h2>物理内存</h2><div class="body">${mem.instances?.length?gridTable(mem.instances):wrapError(mem.error||new Error('无内存记录'))}</div></div>
-    <div class="card"><h2>主板与物理部件</h2><div class="body">${pkg.instances?.length?gridTable(pkg.instances):wrapError(pkg.error||new Error('无部件记录'))}</div></div>`;
+    <div class="card"><h2>硬盘与存储设备 <span class="muted" style="font-weight:400;font-size:12px">共 ${storageRows.length} 块${storageBytes ? ' · 合计约 ' + esc(fmtBytes(storageBytes)) : ''}</span></h2><div class="body">${storageRows.length ? gridTable(storageRows, storageCols) : wrapError(media.error || pkg.error || new Error('未检测到硬盘或存储设备'))}</div></div>
+    <div class="row">
+      <div class="card"><h2>显卡</h2><div class="body">${kvTable(gpuRows)}</div></div>
+      <div class="card"><h2>主板与固件（BIOS）</h2><div class="body">${kvTable(boardRows)}</div></div>
+    </div>
+    <div class="card"><h2>PCIe 设备 <span class="muted" style="font-weight:400;font-size:12px">共 ${pciDesc.length} 个 · PCI 地址格式为“总线:设备.功能”</span></h2><div class="body">${pciDesc.length ? gridTable(pciDesc.map(function(d){ return d.row; }), pciCols) : wrapError(pci.error || new Error('未检测到 PCIe 设备'))}</div></div>
+    <div class="row">
+      <div class="card"><h2>AMT 固件与配置</h2><div class="body">${kvTable(firmwareRows)}</div></div>
+      <div class="card"><h2>电源、散热与管理网卡</h2><div class="body">${kvTable(healthRows)}</div></div>
+    </div>
+    ${pkg.error ? wrapError(pkg.error) : ''}${pci.error ? wrapError(pci.error) : ''}${cs.error ? wrapError(cs.error) : ''}`;
 }
 
 async function renderWake(){
@@ -2014,50 +2513,580 @@ function renderWsmanBrowser(){
 }
 
 /* ============================================================
- * 会话 / 导航 / 启动
+ * 弹窗 / 面板管理 / 博锐主机连接 / 导航 / 启动
  * ============================================================ */
+function fmtIso(iso){
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? String(iso) : d.toLocaleString('zh-CN', { hour12: false });
+}
+function setFormMsg(el, type, text){
+  if (!el) return;
+  if (!text) { el.className = 'frm-msg'; el.textContent = ''; return; }
+  el.className = 'frm-msg show ' + type;
+  el.textContent = text;
+}
+function openModal(title, bodyHtml, footHtml){
+  closeModal();
+  const mask = document.createElement('div');
+  mask.className = 'modal-mask';
+  mask.id = 'appModal';
+  mask.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><div class="modal-hd"><h3>${esc(title)}</h3><button class="modal-close" type="button" title="关闭">×</button></div><div class="modal-bd">${bodyHtml}</div><div class="modal-ft">${footHtml || ''}</div></div>`;
+  document.body.appendChild(mask);
+  const closeBtn = mask.querySelector('.modal-close');
+  if (closeBtn) closeBtn.onclick = closeModal;
+  mask.addEventListener('mousedown', function(e){ if (e.target === mask) closeModal(); });
+  return mask;
+}
+function closeModal(){ const old = document.getElementById('appModal'); if (old) old.remove(); }
+
+function openChangePwdModal(){
+  const mask = openModal('修改面板密码',
+    `<div class="frm-msg" id="cpMsg"></div>
+     <div class="frm-row"><label for="cpOld">当前密码</label><input class="frm-inp" id="cpOld" type="password" autocomplete="current-password" placeholder="请输入当前面板密码"></div>
+     <div class="frm-row"><label for="cpNew">新密码（8–128 位）</label><input class="frm-inp" id="cpNew" type="password" autocomplete="new-password" placeholder="至少 8 位，不能与当前密码相同"></div>
+     <div class="frm-row"><label for="cpNew2">确认新密码</label><input class="frm-inp" id="cpNew2" type="password" autocomplete="new-password" placeholder="请再次输入新密码"></div>
+     <div class="note" style="margin:0">修改密码后，您在其他浏览器或设备上的面板登录会话会立即失效；当前登录状态保持有效。</div>`,
+    `<button class="btn ghost" id="cpCancel" type="button">取消</button><button class="btn" id="cpSave" type="button">保存新密码</button>`);
+  const msg = mask.querySelector('#cpMsg');
+  const showErr = t => setFormMsg(msg, 'err', t);
+  mask.querySelector('#cpCancel').onclick = closeModal;
+  mask.querySelector('#cpSave').onclick = async function(){
+    const oldP = mask.querySelector('#cpOld').value;
+    const newP = mask.querySelector('#cpNew').value;
+    const newP2 = mask.querySelector('#cpNew2').value;
+    if (!oldP) return showErr('请输入当前密码。');
+    if (newP.length < 8) return showErr('新密码长度至少 8 位。');
+    if (newP !== newP2) return showErr('两次输入的新密码不一致。');
+    if (newP === oldP) return showErr('新密码不能与当前密码相同。');
+    const btn = this;
+    btn.disabled = true; btn.textContent = '正在保存…';
+    try {
+      const r = await fetch('/api/auth/password', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ oldPassword: oldP, newPassword: newP })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.status === 'ok') {
+        if (state.user) state.user.mustChangePassword = false;
+        closeModal();
+        toast('面板密码修改成功。', 'ok');
+        return;
+      }
+      if (r.status === 401 && d.code === 'NO_SESSION') { window.location.replace('/login.html'); return; }
+      showErr(d.error || '修改失败');
+      btn.disabled = false; btn.textContent = '保存新密码';
+    } catch(e) {
+      showErr('请求失败：' + (e && e.message ? e.message : e));
+      btn.disabled = false; btn.textContent = '保存新密码';
+    }
+  };
+  setTimeout(() => { const el = mask.querySelector('#cpOld'); if (el) el.focus(); }, 30);
+}
+
+/* ---------- 博锐主机连接页 ---------- */
+async function renderConnect(){
+  const main = $('main');
+  if (kvm.ws) kvmStop(true);
+  const connected = Boolean(state.connected && state.conn);
+  const c = connected ? state.conn : null;
+  const pre = c || state.lastConn || {};
+  const hostVal = pre.host || '';
+  const tlsDefault = pre.tls === undefined ? true : Boolean(pre.tls);
+  const portVal = pre.port || (tlsDefault ? 16993 : 16992);
+  const userVal = pre.user || '';
+
+  main.innerHTML = panelTitle('博锐主机连接', '通过 TLS + HTTP 摘要认证连接支持英特尔博锐的主机') + `
+    <div class="body">
+      <div class="note">面板登录账户与博锐 AMT 账户<strong>完全分开管理</strong>。这里填写的才是博锐主机的 AMT 用户名和密码（与 MeshCommander 登录时填写的相同）。连接成功后，AMT 凭证仅保存在服务端当前面板会话中，浏览器不会保存 AMT 密码。</div>
+      ${state.autoError ? `<div class="note warn">自动连接提示：${esc(state.autoError)}</div>` : ''}
+      ${connected ? `<div class="note" style="border-left-color:var(--ok);background:#f1faf4">当前已连接博锐主机：<b>${esc(c.host)}</b>（${c.tls ? 'TLS 加密' : '明文连接'}，端口 ${esc(String(c.port))}，AMT 用户 ${esc(c.user || '—')}）。可直接使用左侧导航中的系统状态、远程桌面、日志与配置等功能，或在下方切换到其它主机。</div>` : `<div class="note warn">尚未连接博锐主机。请先填写下方主机地址与 AMT 账户完成连接；连接成功后才能查看系统状态与远程桌面。</div>`}
+      <div class="row">
+        <div class="card" style="margin:0;flex:1.35;min-width:320px">
+          <h2>博锐主机参数</h2>
+          <div class="body">
+            <div class="frm-msg" id="cMsg"></div>
+            <div class="frm-grid">
+              <div class="frm-row"><label for="cHost">主机地址</label><input class="frm-inp mono" id="cHost" type="text" spellcheck="false" placeholder="例如 192.168.2.211" value="${esc(hostVal)}"></div>
+              <div class="frm-row"><label for="cPort">AMT 管理端口</label><input class="frm-inp mono" id="cPort" type="number" min="1" max="65535" placeholder="TLS 默认 16993" value="${esc(String(portVal))}"></div>
+              <div class="frm-row full"><label class="frm-chk"><input type="checkbox" id="cTls" ${tlsDefault ? 'checked' : ''}> 使用 TLS 加密连接（推荐，标准端口 16993；取消勾选则使用明文端口 16992）</label></div>
+              <div class="frm-row"><label for="cUser">博锐 AMT 用户名</label><input class="frm-inp" id="cUser" type="text" spellcheck="false" autocomplete="off" placeholder="AMT 账户，例如 admin" value="${esc(userVal)}"></div>
+              <div class="frm-row"><label for="cPass">博锐 AMT 密码</label><div class="pass-wrap2"><input class="frm-inp" id="cPass" type="password" autocomplete="off" placeholder="AMT 密码"><button class="pass-toggle" id="cTogglePass" type="button">显示</button></div></div>
+              <div class="frm-row full"><label class="frm-chk"><input type="checkbox" id="cRemember"> 记住博锐主机登录信息（30 天，仅以加密 Cookie 保存，下次面板登录后自动重连）</label></div>
+            </div>
+            <div class="toolbar" style="margin:14px 0 0">
+              <button class="btn" id="btnConnect" type="button">${connected ? '切换并连接主机' : '连接主机'}</button>
+              ${connected ? '<button class="btn danger" id="btnDisconnect" type="button">断开当前主机</button>' : ''}
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin:0;flex:1;min-width:280px">
+          <h2>局域网扫描</h2>
+          <div class="body">
+            <p class="muted" style="line-height:1.8;margin-bottom:10px">不确定主机地址？扫描同一网段中开放 16992（明文）或 16993（TLS）端口的博锐主机，扫描完成后点击“填入”即可带入连接参数。</p>
+            <div class="frm-inline"><label for="scanCidr">网段</label><input class="frm-inp mono" id="scanCidr" type="text" value="192.168.2.0/24" placeholder="例如 192.168.2.0/24" spellcheck="false"></div>
+            <div class="toolbar" style="margin:10px 0 0"><button class="btn" id="btnScan" type="button">开始扫描</button><span id="scanStatus" class="muted"></span></div>
+            <div id="scanResults" style="margin-top:10px"><div class="empty">尚未扫描</div></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  const portEl = $('cPort');
+  $('cTls').onchange = function(){
+    const p = parseInt(portEl.value, 10);
+    if (this.checked && (p === 16992 || p === 16994 || !p)) portEl.value = 16993;
+    if (!this.checked && (p === 16993 || p === 16995 || !p)) portEl.value = 16992;
+  };
+  $('cTogglePass').onclick = function(){
+    const p = $('cPass');
+    const show = p.type === 'password';
+    p.type = show ? 'text' : 'password';
+    this.textContent = show ? '隐藏' : '显示';
+  };
+
+  $('btnConnect').onclick = async function(){
+    const msg = $('cMsg');
+    setFormMsg(msg, '', '');
+    const host = $('cHost').value.trim();
+    const port = parseInt($('cPort').value, 10);
+    const tls = $('cTls').checked;
+    const username = $('cUser').value.trim();
+    const password = $('cPass').value;
+    const remember = $('cRemember').checked;
+    if (!host) { setFormMsg(msg, 'err', '请填写博锐主机地址。'); $('cHost').focus(); return; }
+    if (!port || port < 1 || port > 65535) { setFormMsg(msg, 'err', '端口号无效，请输入 1–65535。'); $('cPort').focus(); return; }
+    if (!username) { setFormMsg(msg, 'err', '请填写博锐 AMT 用户名。'); $('cUser').focus(); return; }
+    if (!password) { setFormMsg(msg, 'err', '请填写博锐 AMT 密码。'); $('cPass').focus(); return; }
+    const btn = this;
+    btn.disabled = true; btn.textContent = '正在连接…';
+    setFormMsg(msg, 'info', `正在通过${tls ? ' TLS 加密' : '明文'}通道连接 ${host}:${port} 并验证 AMT 摘要认证，请稍候…`);
+    try {
+      const r = await fetch('/api/vpro/connect', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify({ host, port, tls, username, password, remember })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.status === 'ok' && d.conn) {
+        state.conn = d.conn;
+        state.connected = true;
+        state.autoError = '';
+        state.lastConn = { host: d.conn.host, port: d.conn.port, tls: d.conn.tls, user: d.conn.user };
+        updateSessionBar();
+        toast('已连接博锐主机：' + d.conn.host, 'ok');
+        state.nav = 'status';
+        setActiveNav('status');
+        await render();
+        return;
+      }
+      if (r.status === 401 && d.code === 'NO_SESSION') { window.location.replace('/login.html'); return; }
+      setFormMsg(msg, 'err', d.error || ('连接失败（HTTP ' + r.status + '）'));
+      btn.disabled = false; btn.textContent = connected ? '切换并连接主机' : '连接主机';
+    } catch(e) {
+      setFormMsg(msg, 'err', '连接请求失败：' + (e && e.message ? e.message : e));
+      btn.disabled = false; btn.textContent = connected ? '切换并连接主机' : '连接主机';
+    }
+  };
+
+  const discBtn = $('btnDisconnect');
+  if (discBtn) discBtn.onclick = async function(){
+    if (!confirm('确定断开当前博锐主机连接吗？面板登录状态会保留，可随时重新连接。')) return;
+    this.disabled = true;
+    try {
+      const r = await fetch('/api/vpro/disconnect', { method: 'POST', credentials: 'same-origin' });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || d.status !== 'ok') { if (r.status === 401 && d.code === 'NO_SESSION') { window.location.replace('/login.html'); return; } throw new Error(d.error || '断开失败'); }
+      if (state.conn) state.lastConn = { host: state.conn.host, port: state.conn.port, tls: state.conn.tls, user: state.conn.user };
+      state.conn = null; state.connected = false;
+      updateSessionBar();
+      toast('已断开博锐主机连接。', 'ok');
+      await render();
+    } catch(e) {
+      toast('断开失败：' + (e && e.message ? e.message : e), 'err');
+      this.disabled = false;
+    }
+  };
+
+  $('btnScan').onclick = async function(){
+    const statusEl = $('scanStatus');
+    const box = $('scanResults');
+    const cidr = $('scanCidr').value.trim() || '192.168.2.0/24';
+    const btn = this;
+    btn.disabled = true;
+    statusEl.textContent = '正在扫描 ' + cidr + '，请稍候（约 10–40 秒）…';
+    box.innerHTML = '<div class="empty">正在逐个探测网段内的 16992 / 16993 端口…</div>';
+    try {
+      const r = await fetch('/api/scan?cidr=' + encodeURIComponent(cidr) + '&timeout=700', { credentials: 'same-origin' });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 401 && d.code === 'NO_SESSION') { window.location.replace('/login.html'); return; }
+      if (!r.ok || d.status !== 'ok') throw new Error(d.error || ('扫描失败（HTTP ' + r.status + '）'));
+      const list = d.devices || [];
+      statusEl.textContent = '扫描完成，共发现 ' + list.length + ' 个结果';
+      if (!list.length) {
+        box.innerHTML = '<div class="empty">该网段未扫描到开放 16992 / 16993 端口的主机。</div>';
+      } else {
+        box.innerHTML = `<div style="overflow:auto"><table class="grid"><thead><tr><th>主机地址</th><th>端口</th><th>连接方式</th><th>识别信息</th><th>操作</th></tr></thead><tbody>` +
+          list.map((x, i) => `<tr><td class="mono">${esc(x.ip)}</td><td class="mono">${esc(String(x.port))}</td><td>${x.tls ? 'TLS 加密' : '明文'}</td><td>${esc(x.verified ? '已确认博锐 / AMT 服务' : (x.server || x.certCn || '端口开放'))}</td><td><button class="btn ghost" type="button" data-scan-idx="${i}">填入</button></td></tr>`).join('') +
+          `</tbody></table></div>`;
+        box.querySelectorAll('button[data-scan-idx]').forEach(b => {
+          b.onclick = () => {
+            const x = list[Number(b.dataset.scanIdx)];
+            if (!x) return;
+            $('cHost').value = x.ip;
+            $('cTls').checked = Boolean(x.tls);
+            $('cPort').value = x.tls ? 16993 : 16992;
+            setFormMsg($('cMsg'), 'info', `已填入扫描到的主机 ${x.ip}，请补充 AMT 用户名和密码后点击连接。`);
+            ($('cUser').value ? $('cPass') : $('cUser')).focus();
+          };
+        });
+      }
+    } catch(e) {
+      statusEl.textContent = '扫描失败';
+      box.innerHTML = `<div class="note warn">${esc(e && e.message ? e.message : e)}</div>`;
+    } finally {
+      btn.disabled = false;
+    }
+  };
+}
+
+/* ---------- 登录管理（面板账户 / 错误验证 / 登录 IP 记录） ---------- */
+async function renderLoginManage(){
+  const main = $('main');
+  if (!state.user || state.user.role !== 'admin') {
+    main.innerHTML = panelTitle('登录管理', '仅管理员可见') + `<div class="body"><div class="note warn">仅管理员账户可以进入登录管理。如需管理面板账户，请使用管理员账户登录。</div></div>`;
+    return;
+  }
+  const navAtStart = state.nav;
+  main.innerHTML = panelTitle('登录管理', '面板账户、错误验证与登录 IP 记录') + `
+    <div class="body">
+      <div class="note">面板账户仅用于登录本管理台，与博锐 AMT 账户完全分开管理。管理员可以新增、编辑、停用或删除面板账户；连续输入错误密码会按下方“错误验证设置”触发算术验证码与临时锁定；每次登录尝试（成功或失败）都会记录来源 IP。</div>
+      <div class="card">
+        <h2>面板账户</h2>
+        <div class="body">
+          <div class="toolbar"><button class="btn" id="btnAddUser" type="button">新增账户</button><button class="btn ghost" id="btnReloadUsers" type="button">刷新账户</button><span id="umMsg" class="muted"></span></div>
+          <div id="usersBox"><div class="empty">正在加载账户…</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>错误验证设置</h2>
+        <div class="body" id="settingsBox"><div class="empty">正在加载错误验证设置…</div></div>
+      </div>
+      <div class="card">
+        <h2>登录记录</h2>
+        <div class="body">
+          <div class="toolbar"><button class="btn ghost" id="btnReloadLogs" type="button">刷新记录</button><span id="logMsg" class="muted"></span></div>
+          <div id="logsBox"><div class="empty">正在加载登录记录…</div></div>
+        </div>
+      </div>
+    </div>`;
+
+  const usersBox = $('usersBox');
+  const settingsBox = $('settingsBox');
+  const logsBox = $('logsBox');
+  const umMsg = $('umMsg');
+  const logMsg = $('logMsg');
+
+  async function loadUsers(){
+    umMsg.textContent = '';
+    usersBox.innerHTML = '<div class="empty">正在加载账户…</div>';
+    try {
+      const r = await fetch('/api/auth/users', { credentials: 'same-origin' });
+      const d = await r.json().catch(() => ({}));
+      if (state.nav !== navAtStart) return;
+      if (r.status === 401 && d.code === 'NO_SESSION') { window.location.replace('/login.html'); return; }
+      if (!r.ok || d.status !== 'ok') { usersBox.innerHTML = `<div class="note warn">${esc(d.error || '加载账户失败')}</div>`; return; }
+      state.loginUsers = d.users || [];
+      if (!state.loginUsers.length) { usersBox.innerHTML = '<div class="empty">暂无面板账户</div>'; return; }
+      usersBox.innerHTML = `<div style="overflow:auto"><table class="grid"><thead><tr><th>用户名</th><th>显示名称</th><th>角色</th><th>状态</th><th>最近登录时间</th><th>最近登录 IP</th><th>操作</th></tr></thead><tbody>` +
+        state.loginUsers.map(u => {
+          const self = state.user && u.id === state.user.id;
+          let status = u.enabled ? '<span class="badge g">已启用</span>' : '<span class="badge gray">已停用</span>';
+          if (u.locked) status += ` <span class="badge y" title="连续登录失败已临时锁定">锁定中（剩余 ${esc(String(u.lockRemainingSec || 0))} 秒）</span>`;
+          if (u.mustChangePassword) status += ' <span class="badge y">默认密码</span>';
+          return `<tr><td class="mono">${esc(u.username)}${self ? ' <span class="badge gray">当前</span>' : ''}</td><td>${esc(u.displayName || '—')}</td><td>${u.role === 'admin' ? '管理员' : '只读用户'}</td><td>${status}</td><td class="mono" style="white-space:nowrap">${esc(fmtIso(u.lastLoginAt))}</td><td class="mono">${esc(u.lastLoginIp || '—')}</td><td><div class="h-actions"><button class="btn ghost" data-act="edit" data-id="${esc(u.id)}" type="button">编辑</button><button class="btn danger" data-act="del" data-id="${esc(u.id)}" type="button" ${self ? 'disabled title="不能删除当前登录账户"' : ''}>删除</button></div></td></tr>`;
+        }).join('') + `</tbody></table></div>`;
+      usersBox.querySelectorAll('button[data-act]').forEach(btn => {
+        btn.onclick = () => {
+          const u = (state.loginUsers || []).find(x => x.id === btn.dataset.id);
+          if (!u) return;
+          if (btn.dataset.act === 'edit') openUserModal(u, loadUsers);
+          else deletePanelUser(u, loadUsers, loadLogs);
+        };
+      });
+    } catch(e) {
+      if (state.nav === navAtStart) usersBox.innerHTML = `<div class="note warn">加载账户失败：${esc(e && e.message ? e.message : e)}</div>`;
+    }
+  }
+
+  async function loadSettings(){
+    settingsBox.innerHTML = '<div class="empty">正在加载错误验证设置…</div>';
+    try {
+      const r = await fetch('/api/auth/settings', { credentials: 'same-origin' });
+      const d = await r.json().catch(() => ({}));
+      if (state.nav !== navAtStart) return;
+      if (r.status === 401 && d.code === 'NO_SESSION') { window.location.replace('/login.html'); return; }
+      if (!r.ok || d.status !== 'ok') { settingsBox.innerHTML = `<div class="note warn">${esc(d.error || '加载设置失败')}</div>`; return; }
+      const s = d.settings || {};
+      settingsBox.innerHTML = `
+        <div class="frm-msg" id="stMsg"></div>
+        <div class="frm-row"><label class="frm-chk"><input type="checkbox" id="stEnabled" ${s.errorVerifyEnabled ? 'checked' : ''}> 启用错误验证保护（连续输错后要求算术验证码，达到上限后临时锁定账户）</label></div>
+        <div class="frm-grid" style="margin-top:12px">
+          <div class="frm-row"><label for="stCaptchaAfter">连续错误达到此次数后要求验证码（1–20）</label><input class="frm-inp" id="stCaptchaAfter" type="number" min="1" max="20" value="${esc(String(s.captchaAfter ?? 2))}"></div>
+          <div class="frm-row"><label for="stMaxFailures">单账户最大错误次数（2–100，达到后锁定）</label><input class="frm-inp" id="stMaxFailures" type="number" min="2" max="100" value="${esc(String(s.maxFailures ?? 5))}"></div>
+          <div class="frm-row"><label for="stLockMinutes">锁定时长（分钟，1–1440）</label><input class="frm-inp" id="stLockMinutes" type="number" min="1" max="1440" value="${esc(String(s.lockMinutes ?? 15))}"></div>
+        </div>
+        <div class="note" style="margin:12px 0 0">错误验证同时按“账户连续错误次数”和“同一来源 IP 连续错误次数”判断。验证码为中文算术题（加减或乘法），5 分钟内有效、一次性使用；验证码填错同样累计错误次数。关闭保护后不再要求验证码和锁定，但仍会记录登录失败与来源 IP。</div>
+        <div class="toolbar" style="margin:12px 0 0"><button class="btn" id="stSave" type="button">保存错误验证设置</button></div>`;
+      $('stSave').onclick = async function(){
+        const msg = $('stMsg');
+        setFormMsg(msg, '', '');
+        const errorVerifyEnabled = $('stEnabled').checked;
+        const captchaAfter = parseInt($('stCaptchaAfter').value, 10);
+        const maxFailures = parseInt($('stMaxFailures').value, 10);
+        const lockMinutes = parseInt($('stLockMinutes').value, 10);
+        if (!Number.isFinite(captchaAfter) || captchaAfter < 1 || captchaAfter > 20) { setFormMsg(msg, 'err', '触发验证码的错误次数需为 1–20。'); return; }
+        if (!Number.isFinite(maxFailures) || maxFailures < 2 || maxFailures > 100) { setFormMsg(msg, 'err', '最大错误次数需为 2–100。'); return; }
+        if (!Number.isFinite(lockMinutes) || lockMinutes < 1 || lockMinutes > 1440) { setFormMsg(msg, 'err', '锁定时长需为 1–1440 分钟。'); return; }
+        const btn = this;
+        btn.disabled = true; btn.textContent = '正在保存…';
+        try {
+          const r = await fetch('/api/auth/settings', {
+            method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+            body: JSON.stringify({ errorVerifyEnabled, captchaAfter, maxFailures, lockMinutes })
+          });
+          const d = await r.json().catch(() => ({}));
+          if (r.ok && d.status === 'ok') { setFormMsg(msg, 'ok', '错误验证设置已保存并立即生效。'); toast('错误验证设置已保存。', 'ok'); btn.disabled = false; btn.textContent = '保存错误验证设置'; return; }
+          if (r.status === 401 && d.code === 'NO_SESSION') { window.location.replace('/login.html'); return; }
+          setFormMsg(msg, 'err', d.error || '保存失败');
+        } catch(e) {
+          setFormMsg(msg, 'err', '保存失败：' + (e && e.message ? e.message : e));
+        }
+        btn.disabled = false; btn.textContent = '保存错误验证设置';
+      };
+    } catch(e) {
+      if (state.nav === navAtStart) settingsBox.innerHTML = `<div class="note warn">加载设置失败：${esc(e && e.message ? e.message : e)}</div>`;
+    }
+  }
+
+  async function loadLogs(){
+    logMsg.textContent = '';
+    logsBox.innerHTML = '<div class="empty">正在加载登录记录…</div>';
+    try {
+      const r = await fetch('/api/auth/logs?limit=200', { credentials: 'same-origin' });
+      const d = await r.json().catch(() => ({}));
+      if (state.nav !== navAtStart) return;
+      if (r.status === 401 && d.code === 'NO_SESSION') { window.location.replace('/login.html'); return; }
+      if (!r.ok || d.status !== 'ok') { logsBox.innerHTML = `<div class="note warn">${esc(d.error || '加载登录记录失败')}</div>`; return; }
+      const logs = d.logs || [];
+      logMsg.textContent = `共 ${d.total || logs.length} 条记录，显示最近 ${logs.length} 条`;
+      if (!logs.length) { logsBox.innerHTML = '<div class="empty">暂无登录记录</div>'; return; }
+      logsBox.innerHTML = `<div class="logs-scroll"><table class="grid"><thead><tr><th>时间</th><th>用户名</th><th>登录 IP</th><th>直连 IP</th><th>结果</th><th>原因</th><th>客户端</th></tr></thead><tbody>` +
+        logs.map(x => `<tr>
+          <td class="mono" style="white-space:nowrap">${esc(fmtIso(x.time))}</td>
+          <td class="mono">${esc(x.username || '—')}</td>
+          <td class="mono">${esc(x.ip || '—')}${x.proxied ? ' <span class="badge gray" title="登录 IP 取自反向代理转发头，直连 IP 为实际建立连接的地址">经代理</span>' : ''}</td>
+          <td class="mono">${esc(x.directIp || '—')}</td>
+          <td><span class="badge ${x.success ? 'g' : 'r'}">${x.success ? '成功' : '失败'}</span></td>
+          <td>${esc(x.reason || '—')}</td>
+          <td class="ua-cell" title="${esc(x.userAgent || '')}">${esc(x.userAgent || '—')}</td>
+        </tr>`).join('') + `</tbody></table></div>`;
+    } catch(e) {
+      if (state.nav === navAtStart) logsBox.innerHTML = `<div class="note warn">加载登录记录失败：${esc(e && e.message ? e.message : e)}</div>`;
+    }
+  }
+
+  $('btnAddUser').onclick = () => openUserModal(null, loadUsers);
+  $('btnReloadUsers').onclick = loadUsers;
+  $('btnReloadLogs').onclick = loadLogs;
+  await Promise.all([loadUsers(), loadSettings(), loadLogs()]);
+}
+
+function openUserModal(user, onSaved){
+  const isEdit = Boolean(user);
+  const mask = openModal(isEdit ? '编辑面板账户' : '新增面板账户',
+    `<div class="frm-msg" id="umErr"></div>
+     <div class="frm-row"><label for="umName">用户名</label><input class="frm-inp" id="umName" type="text" spellcheck="false" autocomplete="off" value="${esc(user ? user.username : '')}" ${isEdit ? 'disabled' : ''} placeholder="3–32 位字母、数字、点、下划线或短横线"></div>
+     <div class="frm-row"><label for="umDisp">显示名称</label><input class="frm-inp" id="umDisp" type="text" autocomplete="off" value="${esc(user ? (user.displayName || '') : '')}" placeholder="例如：运维管理员"></div>
+     <div class="frm-row"><label for="umRole">角色</label><select class="frm-inp" id="umRole"><option value="admin" ${user && user.role === 'admin' ? 'selected' : ''}>管理员（可管理面板账户、错误验证设置与登录记录）</option><option value="viewer" ${user && user.role !== 'admin' ? 'selected' : ''}>只读用户（可进入控制台，不能进入登录管理）</option></select></div>
+     <div class="frm-row"><label class="frm-chk"><input type="checkbox" id="umEnabled" ${!user || user.enabled ? 'checked' : ''}> 启用该账户（取消勾选将立即停用，并使该账户的登录会话失效）</label></div>
+     <div class="frm-row"><label for="umPwd">${isEdit ? '重置密码（留空表示不修改）' : '登录密码（至少 8 位）'}</label><input class="frm-inp" id="umPwd" type="password" autocomplete="new-password" placeholder="${isEdit ? '留空则不修改密码' : '至少 8 位'}"></div>`,
+    `<button class="btn ghost" id="umCancel" type="button">取消</button><button class="btn" id="umSave" type="button">${isEdit ? '保存修改' : '创建账户'}</button>`);
+  const errEl = mask.querySelector('#umErr');
+  const showErr = t => setFormMsg(errEl, 'err', t);
+  mask.querySelector('#umCancel').onclick = closeModal;
+  mask.querySelector('#umSave').onclick = async function(){
+    setFormMsg(errEl, '', '');
+    const uname = mask.querySelector('#umName').value.trim();
+    const disp = mask.querySelector('#umDisp').value.trim();
+    const role = mask.querySelector('#umRole').value === 'admin' ? 'admin' : 'viewer';
+    const enabled = mask.querySelector('#umEnabled').checked;
+    const pwd = mask.querySelector('#umPwd').value;
+    if (!isEdit && !/^[A-Za-z0-9_.-]{3,32}$/.test(uname)) return showErr('用户名需为 3–32 位字母、数字、点、下划线或短横线。');
+    if (!isEdit && pwd.length < 8) return showErr('密码长度至少 8 位。');
+    if (isEdit && pwd && pwd.length < 8) return showErr('新密码长度至少 8 位（留空表示不修改密码）。');
+    const payload = { displayName: disp, role, enabled };
+    if (!isEdit) { payload.username = uname; payload.password = pwd; }
+    else if (pwd) payload.password = pwd;
+    const btn = this;
+    const origText = isEdit ? '保存修改' : '创建账户';
+    btn.disabled = true; btn.textContent = '正在保存…';
+    try {
+      const r = await fetch(isEdit ? '/api/auth/users/' + encodeURIComponent(user.id) : '/api/auth/users', {
+        method: isEdit ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+        body: JSON.stringify(payload)
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.status === 'ok') {
+        if (d.user && state.user && d.user.id === state.user.id) {
+          state.user = d.user;
+          updateSessionBar();
+          updateNavVisibility();
+          if (state.user.role !== 'admin') {
+            closeModal();
+            toast('当前账户角色已变为只读用户，已退出登录管理。', 'ok');
+            state.nav = state.connected ? 'status' : 'connect';
+            setActiveNav(state.nav);
+            await render();
+            return;
+          }
+        }
+        closeModal();
+        toast(isEdit ? '面板账户已更新。' : '面板账户已创建。', 'ok');
+        if (onSaved) onSaved();
+        return;
+      }
+      if (r.status === 401 && d.code === 'NO_SESSION') { window.location.replace('/login.html'); return; }
+      showErr(d.error || ('保存失败（HTTP ' + r.status + '）'));
+      btn.disabled = false; btn.textContent = origText;
+    } catch(e) {
+      showErr('保存失败：' + (e && e.message ? e.message : e));
+      btn.disabled = false; btn.textContent = origText;
+    }
+  };
+  setTimeout(() => { const el = mask.querySelector(isEdit ? '#umDisp' : '#umName'); if (el) el.focus(); }, 30);
+}
+
+async function deletePanelUser(user, onDone, onLogs){
+  if (!confirm(`确定删除面板账户“${user.username}”吗？该账户的所有登录会话将立即失效，且无法恢复。`)) return;
+  try {
+    const r = await fetch('/api/auth/users/' + encodeURIComponent(user.id), { method: 'DELETE', credentials: 'same-origin' });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.status === 'ok') {
+      toast('已删除面板账户：' + user.username, 'ok');
+      if (onDone) onDone();
+      if (onLogs) onLogs();
+      return;
+    }
+    if (r.status === 401 && d.code === 'NO_SESSION') { window.location.replace('/login.html'); return; }
+    toast(d.error || '删除失败', 'err');
+  } catch(e) {
+    toast('删除失败：' + (e && e.message ? e.message : e), 'err');
+  }
+}
+
+function updateNavVisibility(){
+  const lm = document.getElementById('navLoginManage');
+  if (lm) lm.style.display = state.user && state.user.role === 'admin' ? '' : 'none';
+}
+function setActiveNav(name){
+  document.querySelectorAll('#nav a').forEach(x => x.classList.toggle('active', x.dataset.nav === name));
+}
+
 const RENDERERS = {
   status: renderStatus, power: renderPower, kvm: renderKvm, sol: renderSol, ider: renderIder,
   event: renderEventLog, audit: renderAuditLog, network: renderNetwork, hardware: renderHardware,
-  wake: renderWake, users: renderUsers, security: renderSecurity, browser: renderWsmanBrowser
+  wake: renderWake, users: renderUsers, security: renderSecurity, browser: renderWsmanBrowser,
+  connect: renderConnect, loginmanage: renderLoginManage
 };
 
 function updateSessionBar(){
+  const u = state.user || {};
+  $('sbPanelUser').textContent = u.username || '—';
+  $('sbPanelRole').textContent = u.role ? (u.role === 'admin' ? '（管理员）' : '（只读用户）') : '';
   const c = state.conn || {};
   $('sbHost').textContent = c.host || '—';
   $('sbPort').textContent = c.port ? String(c.port) : '—';
-  $('sbMode').textContent = c.tls ? '加密连接（TLS）' : '明文连接';
+  $('sbMode').textContent = c.host ? (c.tls ? '加密连接（TLS）' : '明文连接') : '—';
   $('sbUser').textContent = c.user || '—';
   const pill = $('connState');
-  pill.textContent = '已登录 · ' + (c.host || '');
-  pill.className = 'pill on';
+  if (state.connected && c.host) {
+    pill.textContent = '已连接 · ' + c.host;
+    pill.className = 'pill on';
+    $('sbNote').textContent = '· 已通过面板验证并连接博锐主机（TLS + 摘要认证）';
+  } else {
+    pill.textContent = '未连接主机';
+    pill.className = 'pill off';
+    $('sbNote').textContent = '· 面板已登录，尚未连接博锐主机';
+  }
+  const hdrUser = $('hdrUser');
+  if (hdrUser) hdrUser.textContent = u.username ? ((u.displayName || u.username) + (u.role === 'admin' ? ' · 管理员' : ' · 只读')) : '';
+  updateNavVisibility();
 }
 
 async function render(){
+  if (!state.user) { window.location.replace('/login.html'); return; }
+  if (state.nav === 'loginmanage') {
+    if (state.user.role !== 'admin') {
+      state.nav = state.connected ? 'status' : 'connect';
+      setActiveNav(state.nav);
+    } else {
+      if (state.nav !== 'kvm') kvmStop(true);
+      await renderLoginManage();
+      return;
+    }
+  }
+  if (state.nav === 'connect') {
+    if (kvm.ws) kvmStop(true);
+    await renderConnect();
+    return;
+  }
   if (!state.connected) {
-    $('main').innerHTML = `<div class="card"><div class="body"><div class="empty">正在验证登录状态…</div></div></div>`;
+    state.nav = 'connect';
+    setActiveNav('connect');
+    await renderConnect();
     return;
   }
   if (state.nav !== 'kvm') kvmStop(true);
   const fn = RENDERERS[state.nav] || renderStatus;
-  await fn();
+  try {
+    await fn();
+  } catch (e) {
+    if (state.nav === 'kvm') return;
+    $('main').innerHTML = panelTitle('页面读取失败') + `<div class="body"><div class="note warn">读取该页面数据时发生错误：${esc(e && e.message ? e.message : String(e))}</div><button class="btn" id="btnRetryRender">重新读取</button></div>`;
+    const rb = $('btnRetryRender'); if (rb) rb.onclick = () => render();
+  }
 }
 
-document.querySelectorAll('#nav a').forEach(a=>{
-  a.onclick = ()=>{
-    if (state.nav === 'kvm' && a.dataset.nav !== 'kvm') kvmStop(true);
-    document.querySelectorAll('#nav a').forEach(x=>x.classList.remove('active'));
-    a.classList.add('active');
-    state.nav = a.dataset.nav;
+document.querySelectorAll('#nav a').forEach(a => {
+  a.onclick = () => {
+    const target = a.dataset.nav;
+    if (target === 'loginmanage' && (!state.user || state.user.role !== 'admin')) {
+      toast('仅管理员可以进入登录管理。', 'err');
+      return;
+    }
+    if (state.nav === 'kvm' && target !== 'kvm') kvmStop(true);
+    if (target !== 'connect' && target !== 'loginmanage' && !state.connected) {
+      toast('请先在“连接主机”页面连接博锐主机，再使用该功能。', 'err');
+      setActiveNav('connect');
+      state.nav = 'connect';
+      render();
+      return;
+    }
+    setActiveNav(target);
+    state.nav = target;
     render();
   };
 });
 
+$('btnChangePwd').onclick = openChangePwdModal;
+
 $('btnLogout').onclick = async function(){
   if (kvm.ws) kvmCloseSocket();
-  try { await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }); } catch(e) {}
-  window.location.replace('/');
+  try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch(e) {}
+  window.location.replace('/login.html');
 };
+
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeModal(); });
 
 window.addEventListener('beforeunload', function(){ if (kvm.ws) kvmCloseSocket(); });
 
@@ -2065,16 +3094,32 @@ window.addEventListener('beforeunload', function(){ if (kvm.ws) kvmCloseSocket()
   try {
     const r = await fetch('/api/session', { credentials: 'same-origin' });
     const d = await r.json().catch(function(){ return {}; });
-    if (r.ok && d && d.authenticated && d.conn) {
-      state.conn = d.conn;
-      state.connected = true;
-      updateSessionBar();
-      render();
-    } else {
-      window.location.replace('/');
+    if (!r.ok || !d || !d.authenticated || !d.user) {
+      window.location.replace('/login.html');
+      return;
     }
+    state.user = d.user;
+    state.conn = d.conn || null;
+    state.connected = Boolean(d.conn);
+    state.autoError = d.autoError || '';
+    if (d.conn) state.lastConn = { host: d.conn.host, port: d.conn.port, tls: d.conn.tls, user: d.conn.user };
+    updateNavVisibility();
+    updateSessionBar();
+    if (state.connected) {
+      state.nav = 'status';
+      setActiveNav('status');
+      toast('已连接博锐主机：' + state.conn.host, 'ok');
+    } else {
+      state.nav = 'connect';
+      setActiveNav('connect');
+      if (state.autoError) toast(state.autoError, 'err');
+    }
+    if (state.user.mustChangePassword) {
+      toast('您正在使用默认管理员密码，请尽快点击右上角“修改密码”。', 'err');
+    }
+    await render();
   } catch(e) {
-    window.location.replace('/');
+    window.location.replace('/login.html');
   }
 })();
 </script>

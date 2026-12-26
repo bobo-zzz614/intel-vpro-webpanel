@@ -14,7 +14,7 @@ WORKDIR /app
 COPY --chown=node:node package.json server.js kvm.js ./
 COPY --chown=node:node web ./web
 
-# 数据目录用于持久化会话签名密钥与“记住密码”加密密钥
+# 数据目录用于持久化密钥、面板账户（auth.json）与登录 IP 审计（login-audit.json）
 RUN mkdir -p /app/data && chown node:node /app/data && chmod -R a+rX /app
 
 # 以非 root 用户运行

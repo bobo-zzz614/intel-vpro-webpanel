@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>登录 — 英特尔博锐网页管理台</title>
+<title>面板登录 — 英特尔博锐网页管理台</title>
 <style>
   :root{
     --navy:#0f2744; --navy2:#173b66; --blue:#2b6fc4; --blue2:#3f88e0;
@@ -19,38 +19,33 @@
                linear-gradient(135deg,#0c1f38 0%,#12325a 55%,#0e2544 100%);
     min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-size:14px;
   }
-  .wrap{width:100%;max-width:960px;display:grid;grid-template-columns:1.05fr .95fr;gap:0;border-radius:16px;overflow:hidden;
+  .wrap{width:100%;max-width:920px;display:grid;grid-template-columns:1.02fr .98fr;gap:0;border-radius:16px;overflow:hidden;
         box-shadow:0 24px 70px rgba(0,0,0,.45);background:#fff}
   /* 左侧品牌区 */
   .brand{background:linear-gradient(160deg,#0e2a4d 0%,#16457a 60%,#1b5a9c 100%);color:#fff;padding:42px 38px;display:flex;flex-direction:column;position:relative;overflow:hidden}
   .brand::after{content:"";position:absolute;right:-90px;bottom:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(92,170,255,.35),transparent 70%)}
   .brand .mark{display:flex;align-items:center;gap:12px}
-  .brand .mark svg{width:42px;height:42px;flex-shrink:0}
+  .brand .mark svg{width:46px;height:46px;flex-shrink:0}
   .brand h1{font-size:22px;letter-spacing:.5px;font-weight:700}
   .brand .tag{font-size:12px;opacity:.75;margin-top:2px}
   .brand .hero{margin-top:38px}
-  .brand .hero h2{font-size:19px;line-height:1.5;font-weight:600}
+  .brand .hero h2{font-size:19px;line-height:1.55;font-weight:600}
   .brand .hero p{font-size:13px;line-height:1.85;opacity:.82;margin-top:12px}
   .brand ul{list-style:none;margin-top:26px;display:flex;flex-direction:column;gap:12px}
-  .brand li{display:flex;align-items:flex-start;gap:10px;font-size:13px;opacity:.92;line-height:1.5}
+  .brand li{display:flex;align-items:flex-start;gap:10px;font-size:13px;opacity:.92;line-height:1.55}
   .brand li .dot{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
   .brand li .dot svg{width:12px;height:12px}
   .brand .foot{margin-top:auto;padding-top:28px;font-size:11px;opacity:.55;line-height:1.6;position:relative;z-index:1}
   /* 右侧登录区 */
   .panel{padding:38px 36px;display:flex;flex-direction:column;justify-content:center;background:#fff}
   .panel h3{font-size:20px;color:var(--navy);font-weight:700}
-  .panel .sub{color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.6}
-  .form{margin-top:22px;display:flex;flex-direction:column;gap:14px}
+  .panel .sub{color:var(--muted);font-size:12.5px;margin-top:6px;line-height:1.7}
+  .form{margin-top:20px;display:flex;flex-direction:column;gap:14px}
   .fld label{display:block;font-size:12.5px;color:#3c4c60;margin-bottom:5px;font-weight:600}
   .fld .hint{font-weight:400;color:var(--muted);margin-left:6px}
   .inp{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;padding:0 12px;font-size:14px;color:var(--text);background:#fbfcfe;outline:none;transition:border-color .15s,box-shadow .15s;font-family:inherit}
   .inp:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(43,111,196,.14);background:#fff}
   .inp::placeholder{color:#9aa7b8}
-  .row2{display:grid;grid-template-columns:1fr 150px;gap:12px}
-  .port-row{display:flex;gap:10px;align-items:center}
-  .port-row .inp{width:96px;text-align:center}
-  .tls-box{flex:1;display:flex;align-items:center;gap:7px;height:40px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:#f4f8fd;font-size:12.5px;color:#2a4a70;cursor:pointer;user-select:none;white-space:nowrap}
-  .tls-box input{accent-color:var(--blue);width:15px;height:15px;cursor:pointer}
   .pass-wrap{position:relative}
   .pass-wrap .inp{padding-right:58px}
   .pass-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:var(--blue);font-size:12px;cursor:pointer;padding:5px 7px;border-radius:5px;font-family:inherit}
@@ -58,7 +53,7 @@
   .opts{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .chk{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#3c4c60;cursor:pointer;user-select:none}
   .chk input{accent-color:var(--blue);width:15px;height:15px;cursor:pointer}
-  .link-btn{border:none;background:transparent;color:var(--blue);font-size:12.5px;cursor:pointer;padding:2px 0;font-family:inherit}
+  .link-btn{border:none;background:transparent;color:var(--blue);font-size:12px;cursor:pointer;padding:4px 6px;font-family:inherit;white-space:nowrap}
   .link-btn:hover{text-decoration:underline}
   .submit{height:44px;border:none;border-radius:8px;background:linear-gradient(90deg,#1f5fb0,#2e7ad6);color:#fff;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:2px;font-family:inherit;margin-top:4px;box-shadow:0 6px 16px rgba(37,105,190,.32);transition:filter .15s,transform .05s}
   .submit:hover{filter:brightness(1.07)}
@@ -69,30 +64,14 @@
   .msg.err{background:#fdeeee;color:#a92c2c;border:1px solid #f3caca}
   .msg.info{background:#eef5fe;color:#235289;border:1px solid #cfe0f5}
   .msg.ok{background:#eaf7ef;color:#1f7a46;border:1px solid #c5e8d2}
-  .secure-note{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--muted);line-height:1.7}
+  /* 错误验证 */
+  .captcha-row{display:flex;align-items:center;gap:8px}
+  .captcha-q{flex-shrink:0;min-width:148px;height:40px;display:flex;align-items:center;justify-content:center;padding:0 10px;border:1px dashed #b9c9dd;border-radius:8px;background:#f4f8fd;color:#173b66;font-size:13px;font-weight:600;font-family:"Consolas","Courier New",monospace;letter-spacing:.3px;user-select:none}
+  .captcha-row .inp{flex:1;min-width:0}
+  .hint-line{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:6px}
+  .secure-note{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--muted);line-height:1.75}
   .secure-note b{color:#3c4c60;font-weight:600}
-  /* 扫描弹窗 */
-  .modal{position:fixed;inset:0;background:rgba(8,20,36,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
-  .modal.show{display:flex}
-  .modal .box{width:100%;max-width:560px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-  .modal h4{padding:16px 20px;font-size:15px;color:var(--navy);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
-  .modal h4 button{border:none;background:transparent;font-size:18px;color:var(--muted);cursor:pointer;line-height:1;padding:2px 6px}
-  .modal .mbody{padding:18px 20px}
-  .scan-row{display:flex;gap:10px}
-  .scan-row .inp{flex:1}
-  .scan-row .btn{height:40px;padding:0 18px;border:none;border-radius:8px;background:var(--blue);color:#fff;font-size:13.5px;cursor:pointer;font-family:inherit;white-space:nowrap}
-  .scan-row .btn:disabled{opacity:.6;cursor:not-allowed}
-  .scan-tip{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
-  .scan-list{list-style:none;margin-top:14px;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
-  .scan-list:empty{display:none}
-  .scan-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid #eef2f7;font-size:13px}
-  .scan-list li:last-child{border-bottom:none}
-  .scan-list .ip{font-weight:600;color:var(--navy)}
-  .scan-list .meta{font-size:11.5px;color:var(--muted)}
-  .tag{display:inline-block;padding:1px 7px;border-radius:4px;font-size:11px;margin-left:6px}
-  .tag.g{background:#e6f4ec;color:var(--ok)} .tag.y{background:#fdf3e3;color:var(--warn)}
-  .pick{border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap}
-  .pick:hover{background:var(--blue);color:#fff}
+  .foot-note{margin-top:8px;font-size:11.5px;color:#8a97a8;line-height:1.6}
   @media (max-width:860px){ .wrap{grid-template-columns:1fr;max-width:460px} .brand{display:none} .panel{padding:30px 24px} }
 </style>
 </head>
@@ -101,87 +80,67 @@
   <section class="brand">
     <div class="mark">
       <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <rect x="5" y="8" width="38" height="26" rx="4" stroke="#8fc2ff" stroke-width="2.4"/>
-        <path d="M11 16h12M11 22h18M11 28h8" stroke="#cfe4ff" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M18 40h12M24 34v6" stroke="#8fc2ff" stroke-width="2.4" stroke-linecap="round"/>
-        <circle cx="35" cy="16" r="3" fill="#55d68a"/>
+        <rect x="5" y="6" width="38" height="30" rx="6" fill="#0e1a30" stroke="#78e3f7" stroke-width="1.6"/>
+        <rect x="10" y="10" width="28" height="20" rx="3" stroke="#f2f7ff" stroke-width="2"/>
+        <path d="M16 13l8 14 8-14h-5l-3 6-3-6h-5z" fill="#35d3ee"/>
+        <path d="M17 38h14M24 36v2" stroke="#78e3f7" stroke-width="2" stroke-linecap="round"/>
+        <path d="M2.5 14h2.5M2.5 20h2.5M2.5 26h2.5M43 14h2.5M43 20h2.5M43 26h2.5" stroke="#35d3ee" stroke-width="1.6" stroke-linecap="round"/>
       </svg>
       <div>
         <h1>英特尔博锐网页管理台</h1>
-        <div class="tag">远程带外管理 · 与 MeshCommander 客户端同协议</div>
+        <div class="tag">vPro Web Panel · 面板登录验证</div>
       </div>
     </div>
     <div class="hero">
-      <h2>像使用本地客户端一样，<br>在浏览器里安全管理你的博锐主机。</h2>
-      <p>登录验证完全对齐 MeshCommander 客户端：直连主机管理端口，使用传输层加密（TLS）与摘要认证校验身份，凭证明文不会保存在浏览器中。</p>
+      <h2>先验证面板账户，<br>再进入控制台管理博锐主机。</h2>
+      <p>面板登录账户与博锐 AMT 账户完全分开管理：登录页只校验面板本地账户，进入控制台后再单独填写博锐主机地址与 AMT 凭证。</p>
     </div>
     <ul>
-      <li><span class="dot"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2l2.6 2.6L10 3.4" stroke="#7ef0ae" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>系统状态、电源控制、事件与审核日志、网络与硬件信息</li>
-      <li><span class="dot"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2l2.6 2.6L10 3.4" stroke="#7ef0ae" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>真实远程桌面画面：键盘、鼠标、全屏与组合键直达主机</li>
-      <li><span class="dot"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2l2.6 2.6L10 3.4" stroke="#7ef0ae" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>两页式安全登录，支持“记住密码”加密本地凭据自动登录</li>
+      <li><span class="dot"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2l2.6 2.6L10 3.4" stroke="#7ef0ae" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>独立面板账户：在“登录管理”中新增、停用或重置密码</li>
+      <li><span class="dot"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2l2.6 2.6L10 3.4" stroke="#7ef0ae" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>错误验证保护：连续输错后要求算术验证码，并可临时锁定账户</li>
+      <li><span class="dot"><svg viewBox="0 0 12 12" fill="none"><path d="M2 6.2l2.6 2.6L10 3.4" stroke="#7ef0ae" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>登录 IP 审计：记录每次登录的时间、来源 IP 与结果</li>
     </ul>
-    <div class="foot">适用于支持英特尔主动管理技术（AMT）的主机 · 建议仅在受信任的内网环境使用</div>
+    <div class="foot">适用于支持英特尔主动管理技术（AMT）的主机 · 建议仅在受信任的内网或启用 HTTPS 的环境使用</div>
   </section>
 
   <section class="panel">
-    <h3>登录管理台</h3>
-    <div class="sub">请输入博锐主机的管理地址与账户密码，验证通过后进入系统主页。</div>
+    <h3>登录控制台</h3>
+    <div class="sub">请输入面板登录账户（不是博锐 AMT 用户名密码），验证通过后才能进入系统主页。</div>
 
     <div id="msg" class="msg" style="margin-top:16px"></div>
 
     <form class="form" id="loginForm" autocomplete="off">
       <div class="fld">
-        <label for="host">主机地址<span class="hint">（IP 或主机名）</span></label>
-        <input class="inp" id="host" type="text" placeholder="例如 192.168.2.100" spellcheck="false" required>
-      </div>
-      <div class="row2">
-        <div class="fld">
-          <label for="port">管理端口</label>
-          <div class="port-row">
-            <input class="inp" id="port" type="text" value="16993" inputmode="numeric" spellcheck="false">
-            <label class="tls-box" title="开启后连接 16993 端口并验证传输层安全证书（与 MeshCommander 一致）">
-              <input type="checkbox" id="tls" checked> 加密连接（TLS）
-            </label>
-          </div>
-        </div>
-        <div class="fld">
-          <label for="username">用户名</label>
-          <input class="inp" id="username" type="text" value="admin" spellcheck="false" autocomplete="username">
-        </div>
+        <label for="username">面板用户名</label>
+        <input class="inp" id="username" name="username" type="text" placeholder="请输入面板账户用户名" spellcheck="false" autocomplete="username" required>
       </div>
       <div class="fld">
-        <label for="password">密码<span class="hint">（博锐管理密码，非系统登录密码）</span></label>
+        <label for="password">面板密码</label>
         <div class="pass-wrap">
-          <input class="inp" id="password" type="password" placeholder="请输入密码" autocomplete="current-password" required>
+          <input class="inp" id="password" name="password" type="password" placeholder="请输入面板账户密码" autocomplete="current-password" required>
           <button type="button" class="pass-toggle" id="togglePass">显示</button>
         </div>
       </div>
+      <div class="fld" id="captchaBox" style="display:none">
+        <label for="captchaAnswer">错误验证<span class="hint">（连续输错后需要完成）</span></label>
+        <div class="captcha-row">
+          <span class="captcha-q" id="captchaQuestion">—</span>
+          <input class="inp" id="captchaAnswer" type="text" inputmode="numeric" placeholder="输入计算结果" maxlength="6" autocomplete="off">
+          <button type="button" class="link-btn" id="refreshCaptcha">换一题</button>
+        </div>
+        <div class="hint-line">请计算左侧算式并填写结果；验证码 5 分钟内有效，提交一次后自动更换。</div>
+      </div>
       <div class="opts">
-        <label class="chk"><input type="checkbox" id="remember"> 记住密码（下次自动登录）</label>
-        <button type="button" class="link-btn" id="openScan">扫描局域网设备</button>
+        <label class="chk"><input type="checkbox" id="remember"> 记住登录状态（30 天内免登录）</label>
       </div>
       <button type="submit" class="submit" id="btnLogin">登 录</button>
     </form>
 
     <div class="secure-note">
-      <b>安全说明：</b>登录时由服务端通过 <b>传输层加密（TLS）＋摘要认证</b> 向主机校验凭证，与 MeshCommander 客户端一致；勾选“记住密码”后，凭证以加密形式保存在浏览器本地凭据中（脚本不可读取），仅在服务端校验通过后自动登录，退出登录时立即清除。
+      <b>安全说明：</b>面板账户保存在服务端独立数据文件中，密码使用 scrypt 加盐哈希，与博锐主机凭证互不共用。连续输错会触发算术验证码与临时锁定，每次登录尝试都会记录来源 IP；登录成功后还需在控制台内填写博锐主机信息才能操作 AMT。
     </div>
+    <div class="foot-note">尚无面板账户或忘记密码？请联系管理员在控制台“登录管理”中创建账户或重置密码。</div>
   </section>
-</div>
-
-<!-- 扫描设备弹窗 -->
-<div class="modal" id="scanModal">
-  <div class="box">
-    <h4>扫描局域网内的博锐主机 <button type="button" id="closeScan" aria-label="关闭">×</button></h4>
-    <div class="mbody">
-      <div class="scan-row">
-        <input class="inp" id="cidr" type="text" value="192.168.2.0/24" placeholder="网段，例如 192.168.2.0/24" spellcheck="false">
-        <button type="button" class="btn" id="btnScan">开始扫描</button>
-      </div>
-      <div class="scan-tip" id="scanTip">扫描局域网内开放 16992（明文）或 16993（TLS）管理端口的主机，一般 24 位网段需要数秒。</div>
-      <ul class="scan-list" id="scanList"></ul>
-    </div>
-  </div>
 </div>
 
 <script>
@@ -189,6 +148,10 @@
   'use strict';
   var $ = function(id){ return document.getElementById(id); };
   var msgEl = $('msg');
+  var captchaBox = $('captchaBox');
+  var captchaQuestion = $('captchaQuestion');
+  var captchaAnswer = $('captchaAnswer');
+  var captchaId = '';
 
   function showMsg(type, text){
     msgEl.className = 'msg show ' + type;
@@ -196,20 +159,19 @@
   }
   function hideMsg(){ msgEl.className = 'msg'; msgEl.textContent = ''; }
 
-  // 端口与 TLS 联动
-  var tlsEl = $('tls'), portEl = $('port');
-  var lastAutoPort = '16993';
-  function syncPort(){
-    var tls = tlsEl.checked;
-    var want = tls ? '16993' : '16992';
-    if (!portEl.value || portEl.value === '16993' || portEl.value === '16992' || portEl.value === lastAutoPort) {
-      portEl.value = want;
-    }
-    lastAutoPort = want;
+  function showCaptcha(data){
+    if (!data || !data.captchaId) return;
+    captchaId = data.captchaId;
+    captchaQuestion.textContent = data.question || '请重新获取验证码';
+    captchaAnswer.value = '';
+    captchaBox.style.display = 'block';
   }
-  tlsEl.addEventListener('change', syncPort);
+  function hideCaptcha(){
+    captchaId = '';
+    captchaAnswer.value = '';
+    captchaBox.style.display = 'none';
+  }
 
-  // 显示 / 隐藏密码
   $('togglePass').addEventListener('click', function(){
     var p = $('password');
     var show = p.type === 'password';
@@ -217,151 +179,93 @@
     this.textContent = show ? '隐藏' : '显示';
   });
 
-  // 登录提交
+  $('refreshCaptcha').addEventListener('click', function(){
+    fetch('/api/auth/captcha', { method: 'POST', credentials: 'same-origin' })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (d && d.captchaId) { showCaptcha(d); showMsg('info', '已更换验证码题目，请重新计算。'); }
+      })
+      .catch(function(){ showMsg('err', '获取验证码失败，请检查面板服务是否正常。'); });
+  });
+
   var btnLogin = $('btnLogin');
   var submitting = false;
+  function resetBtn(){
+    submitting = false;
+    btnLogin.disabled = false;
+    btnLogin.textContent = '登 录';
+  }
 
   $('loginForm').addEventListener('submit', function(ev){
     ev.preventDefault();
     if (submitting) return;
     hideMsg();
-    var host = $('host').value.trim();
-    var port = Number(portEl.value) || (tlsEl.checked ? 16993 : 16992);
-    var username = $('username').value.trim() || 'admin';
+    var username = $('username').value.trim();
     var password = $('password').value;
-    var remember = $('remember').checked;
-    if (!host) { showMsg('err', '请填写主机地址。'); $('host').focus(); return; }
-    if (!/^[A-Za-z0-9._-]+$/.test(host)) { showMsg('err', '主机地址格式不正确，请填写 IP 地址或主机名（不含协议与路径）。'); $('host').focus(); return; }
-    if (!port || port < 1 || port > 65535) { showMsg('err', '端口号无效，请输入 1–65535 之间的数字。'); portEl.focus(); return; }
-    if (!password) { showMsg('err', '请输入密码。'); $('password').focus(); return; }
+    if (!username) { showMsg('err', '请输入面板用户名。'); $('username').focus(); return; }
+    if (!password) { showMsg('err', '请输入面板密码。'); $('password').focus(); return; }
+    var captchaVisible = captchaBox.style.display !== 'none';
+    if (captchaVisible && !captchaAnswer.value.trim()) {
+      showMsg('err', '请输入错误验证码的计算结果。');
+      captchaAnswer.focus();
+      return;
+    }
 
     submitting = true;
     btnLogin.disabled = true;
-    btnLogin.textContent = '正在验证身份…';
-    showMsg('info', '正在通过' + (tlsEl.checked ? '传输层加密（TLS）' : '明文连接') + '与摘要认证校验主机凭证，请稍候…');
+    btnLogin.textContent = '正在验证…';
+    showMsg('info', '正在验证面板账户，请稍候…');
 
-    fetch('/api/login', {
+    fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
-      body: JSON.stringify({ host: host, port: port, tls: tlsEl.checked, username: username, password: password, remember: remember })
+      body: JSON.stringify({
+        username: username,
+        password: password,
+        remember: $('remember').checked,
+        captchaId: captchaVisible ? captchaId : '',
+        captchaAnswer: captchaVisible ? captchaAnswer.value.trim() : ''
+      })
     }).then(function(r){
-      return r.json().catch(function(){ return { status:'error', error:'服务端返回异常（状态码 ' + r.status + '）' }; });
+      return r.json().catch(function(){ return { status: 'error', error: '服务端返回异常（状态码 ' + r.status + '）' }; });
     }).then(function(d){
       if (d && d.status === 'ok') {
-        showMsg('ok', '登录成功，正在进入系统主页…');
+        showMsg('ok', '登录成功，正在进入控制台…');
         window.location.replace('/index.html');
         return;
       }
-      submitting = false;
-      btnLogin.disabled = false;
-      btnLogin.textContent = '登 录';
-      showMsg('err', (d && d.error) || '登录失败，请检查主机地址、端口与账号密码。');
+      resetBtn();
+      if (d && d.needCaptcha && d.captchaId) {
+        showCaptcha(d);
+        showMsg('err', (d.error || '登录失败') + ' 请完成错误验证后重试。');
+        captchaAnswer.focus();
+      } else {
+        if (d && d.locked) hideCaptcha();
+        showMsg('err', (d && d.error) || '登录失败，请检查用户名和密码。');
+      }
     }).catch(function(e){
-      submitting = false;
-      btnLogin.disabled = false;
-      btnLogin.textContent = '登 录';
-      showMsg('err', '无法连接管理服务：' + (e && e.message ? e.message : '网络错误') + '。请确认面板服务正在运行。');
+      resetBtn();
+      showMsg('err', '无法连接面板服务：' + (e && e.message ? e.message : '网络错误') + '。请确认服务正在运行。');
     });
   });
 
-  // 页面加载：检查已有会话或“记住密码”Cookie 自动登录
+  // 页面加载：检查是否已有有效面板登录状态或“记住登录”Cookie
   (function autoCheck(){
-    var autoHintShown = false;
-    var autoTimer = setTimeout(function(){
-      // 记住密码自动验证可能耗时（主机不可达时最长十余秒），延迟提示
-      if (!document.hidden) {
-        autoHintShown = true;
-        showMsg('info', '正在通过已记住的登录信息校验身份，请稍候…');
-      }
-    }, 500);
-    fetch('/api/session', { credentials: 'same-origin' }).then(function(r){
-      clearTimeout(autoTimer);
-      return r.json().catch(function(){ return { status: 'error' }; }).then(function(d){ return { ok: r.ok, data: d }; });
-    }).then(function(res){
-      if (res.ok && res.data && res.data.authenticated) {
-        showMsg('ok', res.data.auto ? '已通过记住的登录信息自动登录，正在进入系统主页…' : '登录状态有效，正在进入系统主页…');
-        window.location.replace('/index.html');
-        return;
-      }
-      if (res.data && res.data.error) {
-        showMsg('err', res.data.error);
-      } else if (autoHintShown) {
-        hideMsg();
-      }
-    }).catch(function(){
-      clearTimeout(autoTimer);
-    });
+    fetch('/api/auth/session', { credentials: 'same-origin' })
+      .then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok, data: d }; });
+      })
+      .then(function(res){
+        if (res.ok && res.data && res.data.authenticated) {
+          showMsg('ok', res.data.auto ? '已通过记住的登录信息自动登录，正在进入控制台…' : '登录状态有效，正在进入控制台…');
+          window.location.replace('/index.html');
+        }
+      })
+      .catch(function(){});
   })();
 
-  // 扫描设备
-  var scanModal = $('scanModal'), scanList = $('scanList'), btnScan = $('btnScan'), scanTip = $('scanTip');
-  function openScan(){ scanModal.classList.add('show'); }
-  function closeScan(){ scanModal.classList.remove('show'); }
-  $('openScan').addEventListener('click', openScan);
-  $('closeScan').addEventListener('click', closeScan);
-  scanModal.addEventListener('click', function(e){ if (e.target === scanModal) closeScan(); });
-
-  function fillHost(host, port, tls){
-    $('host').value = host;
-    tlsEl.checked = !!tls;
-    portEl.value = port || (tls ? '16993' : '16992');
-    lastAutoPort = tls ? '16993' : '16992';
-    closeScan();
-    $('username').focus();
-    showMsg('info', '已填入主机 ' + host + '，请填写密码后登录。');
-  }
-
-  btnScan.addEventListener('click', function(){
-    var cidr = $('cidr').value.trim();
-    if (!/^(\d{1,3}\.){3}\d{1,3}\/\d{1,2}$/.test(cidr)) {
-      scanTip.textContent = '网段格式不正确，示例：192.168.2.0/24';
-      scanTip.style.color = 'var(--err)';
-      return;
-    }
-    scanTip.style.color = '';
-    scanTip.textContent = '正在扫描 ' + cidr + '，请稍候…';
-    btnScan.disabled = true;
-    btnScan.textContent = '扫描中…';
-    scanList.innerHTML = '';
-    fetch('/api/scan?cidr=' + encodeURIComponent(cidr) + '&timeout=700', { credentials: 'same-origin' })
-      .then(function(r){ return r.json(); })
-      .then(function(d){
-        btnScan.disabled = false;
-        btnScan.textContent = '开始扫描';
-        if (!d || d.status === 'error') throw new Error((d && d.error) || '扫描失败');
-        if (!d.devices.length) {
-          scanTip.textContent = '未发现开放 16992 / 16993 端口的主机。请确认网段填写正确，且主机与面板服务在同一局域网。';
-          return;
-        }
-        scanTip.textContent = '发现 ' + d.devices.length + ' 个管理端口，点击“选用”自动填入左侧表单：';
-        d.devices.forEach(function(dv){
-          var li = document.createElement('li');
-          var isTls = !!dv.tls;
-          var verified = isTls ? dv.verified !== false : true;
-          var left = document.createElement('div');
-          var ip = document.createElement('span'); ip.className = 'ip'; ip.textContent = dv.ip + ':' + dv.port;
-          var tag = document.createElement('span'); tag.className = 'tag ' + (verified ? 'g' : 'y');
-          tag.textContent = verified ? '博锐主机' : '候选设备';
-          var mode = document.createElement('span'); mode.className = 'tag g';
-          mode.textContent = isTls ? '加密端口' : '明文端口';
-          left.appendChild(ip); left.appendChild(mode); left.appendChild(tag);
-          var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pick'; btn.textContent = '选用';
-          btn.addEventListener('click', function(){ fillHost(dv.ip, dv.port, isTls); });
-          li.appendChild(left); li.appendChild(btn);
-          scanList.appendChild(li);
-        });
-      })
-      .catch(function(e){
-        btnScan.disabled = false;
-        btnScan.textContent = '开始扫描';
-        scanTip.textContent = '扫描失败：' + (e.message || '网络错误');
-        scanTip.style.color = 'var(--err)';
-      });
-  });
-
-  // 打开页面时若主机为空，自动聚焦主机输入框（会话有效时会跳转，不干扰）
-  setTimeout(function(){ if (!submitting && !$('host').value && !document.hidden) $('host').focus(); }, 300);
+  setTimeout(function(){ if (!document.hidden && !$('username').value) $('username').focus(); }, 300);
 })();
 </script>
 </body>
