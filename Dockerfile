@@ -1,5 +1,5 @@
 # vPro Web Panel — 零依赖 Node 后端 + 全中文前端（登录页 + 管理台）
-FROM node:22-alpine
+FROM node:26-alpine
 
 ENV NODE_ENV=production \
     PORT=8080 \
